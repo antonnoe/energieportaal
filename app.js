@@ -1232,7 +1232,7 @@ var FLOW=[
 
 function bot(html){var b=document.createElement('div');b.className='chat-bubble chat-bot';b.innerHTML=html;chat.appendChild(b);scroll()}
 function user(txt){var b=document.createElement('div');b.className='chat-bubble chat-user';b.textContent=txt;chat.appendChild(b);scroll()}
-function scroll(){var s=chat.closest('.slide');if(s)s.scrollTop=s.scrollHeight}
+function scroll(){var s=chat.closest('.slide');if(s)s.scrollTop=s.scrollHeight;if(window.epEmbed)window.epEmbed.scrollEnd(chat)}
 
 function ask(){
   if(stepIdx>=FLOW.length){finishIntake();return}

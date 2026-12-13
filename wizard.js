@@ -66,6 +66,7 @@
       slides.forEach(function (s) { s.classList.remove('active'); });
       target.classList.add('active');
       target.scrollTop = 0;
+      if (window.epEmbed) window.epEmbed.scroll(0, 'top');
 
       // Update step indicator
       stepItems.forEach(function (item) {

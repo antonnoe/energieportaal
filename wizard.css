@@ -301,3 +301,30 @@ h1,h2,h3{font-family:'Poppins',sans-serif;font-weight:600}
 .peil-alinea strong{color:var(--text)}
 .peil-alinea a{display:inline-block;padding:6px 0;color:var(--primary);text-decoration:underline;text-underline-offset:3px}
 .u-noot{margin:4px 0 8px}
+
+/* ===== INGEBED IN INFOFRANKRIJK (iframe) =====
+   Alleen actief nadat de ouderpagina de hoogte heeft bevestigd (embed.js):
+   de tool scrolt dan met de pagina mee in plaats van binnen het iframe. */
+html.ep-embed,html.ep-embed body{height:auto;width:auto;overflow:visible}
+html.ep-embed .wizard{height:auto;width:auto;overflow:visible}
+html.ep-embed .slide-viewport{position:static;flex:none;overflow:visible}
+html.ep-embed .slide{position:static;inset:auto;overflow:visible}
+
+/* ===== MOBIEL (tot 600 px): leesbare tekst en vingervriendelijke knoppen ===== */
+@media(max-width:600px){
+    body{font-size:18px}
+    button,.btn-primary,.btn-secondary,.btn-info,.btn-ai,.preset-btn,.chat-opt,.step-item{min-height:44px}
+    .step-item{align-items:center}
+    .step-num{width:28px;height:28px}
+    .field select,.field input[type="number"],.field input[type="text"],.chat-num input{min-height:44px;font-size:16px}
+    .slide-content input[type="number"],.slide-content input[type="text"],.slide-content select{min-height:44px}
+    .slide-content label:has(>input[type="checkbox"]){min-height:44px;display:flex;align-items:center;gap:8px}
+    .toggle-row{min-height:44px;align-items:center}
+    .toggle-row input[type="checkbox"]{width:22px;height:22px}
+    .slide-content [style*="font-size:.7"],.slide-content [style*="font-size: .7"],.slide-content [style*="font-size:.6"]{font-size:14px!important}
+    .slide-content [style*="font-size:.88em"]{font-size:.95em!important}
+    #subsidieList [style*="display:flex"]{flex-wrap:wrap}
+    #subsidieList [style*="nowrap"]{white-space:normal!important;flex:1 1 100%!important;padding-left:36px}
+    .peil-alinea{font-size:14px}
+    .peil-stempel__t1{font-size:14px}
+}
