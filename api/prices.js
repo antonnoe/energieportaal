@@ -68,7 +68,7 @@ export default async function handler(req, res) {
     ? (function(){
         var labels={elec:'Elektriciteit',gas:'Aardgas',fioul:'Stookolie',pellet:'Houtpellets',wood:'Stookhout',propaan:'Propaan',petroleum:'Petroleum'};
         var named=staleItems.map(function(k){return labels[k]||k});
-        return 'Let op: de standaardprijs voor ' + named.join(', ').toLowerCase() + ' gaat over een periode die meer dan ' + STALE_DAYS + ' dagen geleden eindigde. Vul bij voorkeur de prijs van uw eigen factuur in.';
+        return 'Let op: de standaardprijs voor ' + named.join(', ').toLowerCase() + ' gaat over een periode die meer dan ' + STALE_DAYS + ' dagen geleden eindigde. Vul bij voorkeur de prijs van je eigen factuur in.';
       })()
     : null;
 

@@ -33,7 +33,7 @@
     <div class="slide active" data-section="1" data-phase="main">
       <div class="slide-content">
         <h2 class="slide-title" style="text-align:center">EnergiePortaal</h2>
-        <p class="slide-intro" style="text-align:center">Zes korte vragen — daarna staat er een compleet startpakket voor uw woning klaar.</p>
+        <p class="slide-intro" style="text-align:center">Zes korte vragen — daarna staat er een compleet startpakket voor je woning klaar.</p>
         <div id="intakeChat" class="intake-chat"></div>
       </div>
     </div>
@@ -41,10 +41,10 @@
     <!-- ══ 2 · OVERZICHT (correctie-dashboard, live) ══ -->
     <div class="slide" data-section="2" data-phase="main">
       <div class="slide-content">
-<div class="dash-hero"><div class="dash-hero-item"><div class="dash-hero-label">Jaarlijkse energiekosten</div><div class="dash-hero-value" id="dashCost">€ —</div><div class="dash-hero-sub" id="dashMonth"></div></div><div class="dash-hero-item"><div class="dash-hero-label">DPE-indicatie</div><div class="dash-hero-badge" id="dashDPE">—</div><div class="dash-hero-sub" id="dashDPESub"></div></div></div><p class="slide-intro">Dit is uw startpakket op basis van de intake. Pas aan wat afwijkt — elke wijziging herrekent direct. Bij elk veld: <strong>[i]</strong> voor uitleg.</p><details class="dash-acc"><summary>📍 Locatie & gebruik</summary><div class="dash-acc-body"><div class="field-group">
+<div class="dash-hero"><div class="dash-hero-item"><div class="dash-hero-label">Jaarlijkse energiekosten</div><div class="dash-hero-value" id="dashCost">€ —</div><div class="dash-hero-sub" id="dashMonth"></div></div><div class="dash-hero-item"><div class="dash-hero-label">DPE-indicatie</div><div class="dash-hero-badge" id="dashDPE">—</div><div class="dash-hero-sub" id="dashDPESub"></div></div></div><p class="slide-intro">Dit is je startpakket op basis van de intake. Pas aan wat afwijkt — elke wijziging herrekent direct. Bij elk veld: <strong>[i]</strong> voor uitleg.</p><details class="dash-acc"><summary>📍 Locatie & gebruik</summary><div class="dash-acc-body"><div class="field-group">
           <div class="field-row">
             <div class="field">
-              <label>In welke klimaatzone staat uw woning?</label>
+              <label>In welke klimaatzone staat je woning?</label>
               <select id="zone">
                 <option value="med">Middellandse Zeekust (zacht, Provence, Languedoc)</option>
                 <option value="ouest">Zuid-West en Atlantische kust (Aquitaine, Bretagne)</option>
@@ -53,7 +53,7 @@
                 <option value="est">Oost-Frankrijk (Elzas, Lotharingen, Jura)</option>
                 <option value="mont">Berggebied (Alpen, Pyreneeën, Massif Central hoog)</option>
               </select>
-              <div class="help">Kies de zone die het beste bij uw regio past. Bij twijfel: kies de koudere optie.</div>
+              <div class="help">Kies de zone die het beste bij je regio past. Bij twijfel: kies de koudere optie.</div>
             </div>
           </div>
           <div class="field-row">
@@ -82,7 +82,7 @@
 
           <div class="field-row">
             <div class="field" style="width:100%">
-              <label>Hoe gebruikt u de woning?</label>
+              <label>Hoe gebruik je de woning?</label>
               <div id="presencePresets" class="preset-row" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
                 <button type="button" class="preset-btn presence-preset" data-w="200" data-s="145">🏠 Permanent</button>
                 <button type="button" class="preset-btn presence-preset" data-w="120" data-s="80">🏡 Halftijds</button>
@@ -122,7 +122,7 @@
             <div class="field">
               <label>Verwarmd volume <span class="unit">(m³)</span></label>
               <input type="number" id="volume" value="250" min="20" max="5000" step="10">
-              <div class="help">Automatisch berekend: woonoppervlak × plafondhoogte. Pas aan als u het werkelijke volume kent (bijvoorbeeld bij een vide of hoge nok) — daarna rekent de tool niet meer automatisch mee.</div>
+              <div class="help">Automatisch berekend: woonoppervlak × plafondhoogte. Pas aan als je het werkelijke volume kent (bijvoorbeeld bij een vide of hoge nok) — daarna rekent de tool niet meer automatisch mee.</div>
             </div>
             <div class="field">
               <label>Aantal bouwlagen</label>
@@ -149,7 +149,7 @@
             <div class="field">
               <label>Luchtwisseling per uur</label>
               <input type="number" id="ach" value="0.5" min="0.1" max="5" step="0.1">
-              <div class="help">Hoe vaak per uur de lucht in uw huis ververst wordt. Goed geïsoleerd: 0,3–0,5. Oud en tochtig: 1,0–2,0.</div>
+              <div class="help">Hoe vaak per uur de lucht in je huis ververst wordt. Goed geïsoleerd: 0,3–0,5. Oud en tochtig: 1,0–2,0.</div>
             </div>
           </div>
 
@@ -157,7 +157,7 @@
             <div class="field field-conditional" id="hrvWrap">
               <label>Rendement warmteterugwinning</label>
               <input type="number" id="hrvEta" value="0.75" min="0" max="0.95" step="0.05">
-              <div class="help">Meestal 0,70–0,90. Staat op het typeplaatje van uw installatie.</div>
+              <div class="help">Meestal 0,70–0,90. Staat op het typeplaatje van je installatie.</div>
             </div>
           </div>
         </div></div></details><details class="dash-acc" open><summary>🧱 Isolatie</summary><div class="dash-acc-body"><!-- Muren -->
@@ -258,7 +258,7 @@
           <div class="field-conditional" id="auxDetailsWrap">
             <div class="field-row two-col">
               <div class="field">
-                <label>Hoe vaak gebruikt u de bijverwarming?</label>
+                <label>Hoe vaak gebruik je de bijverwarming?</label>
                 <select id="auxSharePreset">
                   <option value="10">Incidenteel (circa 10% van de warmte)</option>
                   <option value="25" selected>Regelmatig (circa 25%)</option>
@@ -333,7 +333,7 @@
             <div class="field field-conditional" id="pvSelfWrap">
               <label>Eigenverbruik <span class="unit">(%)</span></label>
               <input type="number" id="pvSelfUse" value="60" min="0" max="100" step="5">
-              <div class="help">Hoeveel % verbruikt u zelf? Typisch 30–70%.</div>
+              <div class="help">Hoeveel % verbruik je zelf? Typisch 30–70%.</div>
             </div>
             <div class="field field-conditional" id="pvExportWrap">
               <label>Teruglevering</label>
@@ -450,7 +450,7 @@
         <!-- Energieprijzen -->
         <div class="field-group">
           <h3>Energieprijzen</h3>
-          <p style="font-size:.85em;color:var(--text-light);margin-bottom:10px" id="priceUitleg">Standaardprijzen ingevuld. Pas aan op basis van uw eigen factuur.</p>
+          <p style="font-size:.85em;color:var(--text-light);margin-bottom:10px" id="priceUitleg">Standaardprijzen ingevuld. Pas aan op basis van je eigen factuur.</p>
           <div id="prices" class="field-row four-col"></div>
         </div></div></details><div class="slide-nav"><button class="btn-secondary" data-go="1-main">← Intake opnieuw</button><button class="btn-primary" data-go="3-main">Volledig rapport →</button></div>
       </div>
@@ -461,7 +461,7 @@
       <div class="slide-content">
 
         <div class="result-hero">
-          <h2 class="slide-title">Uw Energierapport</h2>
+          <h2 class="slide-title">Je Energierapport</h2>
           <div class="big-number" id="totalCost">€ —</div>
           <div class="sub">Geschatte jaarlijkse energiekosten · <span id="perMonth">€ —</span></div>
         </div>
@@ -513,7 +513,7 @@
         <!-- Besparingskansen -->
         <div class="result-card" id="savingsCard" style="display:none;background:rgba(0,155,77,0.04);border-color:rgba(0,155,77,0.25)">
           <h3 style="color:#009B4D">💡 Besparingskansen</h3>
-          <p style="font-size:.88em;color:var(--text-light);margin-bottom:12px">Op basis van uw invoer: wat leveren renovatiemaatregelen op?</p>
+          <p style="font-size:.88em;color:var(--text-light);margin-bottom:12px">Op basis van je invoer: wat leveren renovatiemaatregelen op?</p>
           <div id="savingsList"></div>
           <div id="savingsTotal" style="margin-top:12px;padding-top:12px;border-top:2px solid rgba(0,155,77,0.2);font-weight:700"></div>
           <p style="font-size:.8em;color:var(--text-light);margin-top:10px">Schattingen op basis van verbeterde isolatiewaarden. Werkelijke besparing hangt af van uitvoering, woningtype en klimaat. Combineer maatregelen voor het beste resultaat.</p>
@@ -540,7 +540,7 @@
             <span class="btn-ai" style="cursor:default;width:28px;height:28px;font-size:.7em">ai</span>
             <h3 style="margin:0">Wat betekent dit voor mij?</h3>
           </div>
-          <p style="font-size:.88em;color:var(--text-light);margin-bottom:10px">Klik hieronder voor een persoonlijke uitleg van uw resultaten in gewone taal.</p>
+          <p style="font-size:.88em;color:var(--text-light);margin-bottom:10px">Klik hieronder voor een persoonlijke uitleg van je resultaten in gewone taal.</p>
           <button class="btn-primary" id="aiExplainBtn" style="background:#0066cc;font-size:.9em;padding:10px 20px" onclick="requestAIExplanation()">Leg mijn resultaten uit →</button>
           <div id="aiExplanation" style="display:none;margin-top:12px;padding:14px;background:#fff;border-radius:8px;border:1px solid rgba(0,102,204,0.15);font-size:.9em;line-height:1.7"></div>
         </div>
@@ -636,14 +636,14 @@
         <!-- Opslaan in DossierFrankrijk (verborgen in print) -->
         <div class="result-card print-hide" style="text-align:center;background:var(--primary-light)">
           <h3>Rapport opslaan</h3>
-          <p style="font-size:.88em;color:var(--text-light);margin-bottom:12px">Sla dit energierapport op in uw persoonlijk dossier op DossierFrankrijk.</p>
+          <p style="font-size:.88em;color:var(--text-light);margin-bottom:12px">Sla dit energierapport op in je persoonlijke dossier op DossierFrankrijk.</p>
           <button class="btn-primary" id="dfSaveBtn" onclick="saveToDF()">Opslaan in DossierFrankrijk →</button>
         </div>
 
         <!-- DPE details (verborgen op scherm, zichtbaar bij print/PDF) -->
         <div id="dpePrintBlock" class="screen-hide">
           <h2 style="font-family:Poppins,sans-serif;color:var(--primary);margin-top:24px">⚡ DPE-indicatie</h2>
-          <p style="font-size:.88em;color:var(--text-light);margin-bottom:1em">Indicatief energielabel op basis van uw invoer. Dit is een benadering en geen officiële DPE: de verwarming is vereenvoudigd berekend en eigen zonnestroom en de hulpenergie van pompen en ketels tellen niet mee.</p>
+          <p style="font-size:.88em;color:var(--text-light);margin-bottom:1em">Indicatief energielabel op basis van je invoer. Dit is een benadering en geen officiële DPE: de verwarming is vereenvoudigd berekend en eigen zonnestroom en de hulpenergie van pompen en ketels tellen niet mee.</p>
           <div id="dpePrintLetter" style="text-align:center;margin:16px 0"></div>
           <div id="dpePrintScale" style="margin:1em 0"></div>
           <div id="dpePrintDistance" style="line-height:1.7;margin:12px 0"></div>
@@ -664,7 +664,7 @@
         <!-- AI-verslag print-versie -->
         <div id="aiPrintBlock" class="screen-hide">
           <h2 style="font-family:Poppins,sans-serif;color:var(--primary);margin-top:24px;page-break-before:always">🤖 AI-analyse</h2>
-          <p style="font-size:.88em;color:var(--text-light);margin-bottom:1em">Automatisch gegenereerd door de AI-assistent van EnergiePortaal op basis van uw invoer.</p>
+          <p style="font-size:.88em;color:var(--text-light);margin-bottom:1em">Automatisch gegenereerd door de AI-assistent van EnergiePortaal op basis van je invoer.</p>
           <div id="aiPrintContent" style="line-height:1.7;font-size:.92em"></div>
           <p style="font-size:.82em;color:var(--text-light);margin-top:16px">Gegenereerd door Infofrankrijk.com · EnergiePortaal · Niet bedoeld als professioneel advies.</p>
         </div>

@@ -2,6 +2,8 @@
  * app.js — EnergiePortaal v2.1
  * [i] info panels + [ai] interactive helpers per field
  */
+// Teksten uit de byte-vaste engine (gedeeld met if-mobiel) in je-vorm tonen.
+function jv(s){return String(s).replace(/\buw\b/g,'je')}
 (function(){
 'use strict';
 var $=function(s){return document.querySelector(s)};
@@ -13,16 +15,16 @@ var fmt1=function(x){return new Intl.NumberFormat('nl-NL',{maximumFractionDigits
 
 /* ═══ FIELD INFO DATABASE [i] ═══ */
 var INFO={
-zone:{text:'<strong>Klimaatzone</strong> — Frankrijk kent 6 klimaatzones, van de warme Middellandse Zeekust tot koude berggebieden. De zone bepaalt het aantal <em>graaddagen</em>: hoe meer graaddagen, hoe meer u stookt. Kies bij twijfel de koudere optie.',source:'Météo France klimaatnormalen · Infofrankrijk.com/klussen/verwarming'},
-setpoint:{text:'<strong>Binnentemperatuur</strong> — De temperatuur die u prettig vindt. In Frankrijk is 19°C de officiële ADEME-aanbeveling. Elke graad hoger kost circa 7% meer energie. De meeste Nederlanders kiezen 20–21°C.',source:'ADEME, Guide Chauffage 2024'},
+zone:{text:'<strong>Klimaatzone</strong> — Frankrijk kent 6 klimaatzones, van de warme Middellandse Zeekust tot koude berggebieden. De zone bepaalt het aantal <em>graaddagen</em>: hoe meer graaddagen, hoe meer je stookt. Kies bij twijfel de koudere optie.',source:'Météo France klimaatnormalen · Infofrankrijk.com/klussen/verwarming'},
+setpoint:{text:'<strong>Binnentemperatuur</strong> — De temperatuur die je prettig vindt. In Frankrijk is 19°C de officiële ADEME-aanbeveling. Elke graad hoger kost circa 7% meer energie. De meeste Nederlanders kiezen 20–21°C.',source:'ADEME, Guide Chauffage 2024'},
 awaySetpoint:{text:'<strong>Vorstbescherming</strong> — Minimaal 7°C om bevriezing van leidingen te voorkomen. Vakantiehuis dat maandenlang leegstaat: 10–12°C.'},
-presentDaysWinter:{text:'<strong>Aanwezigheidsdagen per seizoen</strong> — Verdeel uw aanwezigheid over winter (oktober–april, 212 dagen) en zomer (mei–september, 153 dagen).<br><br>Dit is belangrijk omdat verwarming vooral in de winter speelt. Een vakantiehuis dat alleen in de zomer wordt gebruikt kost veel minder dan een winterverblijf.<br><br>🏠 Permanent: ~200 winter + ~145 zomer<br>🏡 Halftijds: ~120 winter + ~80 zomer<br>🌴 Zomervakantie: ~30 winter + ~90 zomer<br>❄️ Winterverblijf: ~90 winter + ~30 zomer'},
-woonoppervlak:{text:'<strong>Woonoppervlak (surface habitable)</strong> — De bewoonbare vloeroppervlakte van uw woning in m², gemeten binnen de muren. Dit is de wettelijke <em>surface habitable</em> zoals gebruikt op de DPE: alle verwarmde leefruimtes (woon- en slaapkamers, keuken, badkamer, gang), <em>exclusief</em> muren, trappen, kelders, garages, zolders lager dan 1,80&nbsp;m en balkons/terrassen.<br><br>Dit oppervlak is de noemer van de DPE-indicatie: de energie wordt uitgedrukt in kWh per m² per jaar. Staat vaak op uw koop-/huurakte of eerdere DPE.',source:'Code de la construction art. R.156-1 (surface habitable) · Méthode 3CL-DPE 2021'},
-volume:{text:'<strong>Verwarmd volume</strong> \u2014 Wordt automatisch berekend als woonoppervlak \u00D7 gemiddelde plafondhoogte. Alleen zelf aanpassen als u het werkelijke volume kent, bijvoorbeeld bij een vide, hoge nok of onverwarmde ruimtes binnen het woonoppervlak. Onverwarmde zolders, garages en kelders tellen niet mee.'},
-ceilingH:{text:'<strong>Gemiddelde plafondhoogte</strong> \u2014 Moderne woningen: 2,5 m. Oude Franse huizen (ma\u00E7onnerie, herenhuizen): vaak 2,7\u20133,0 m. Bij verschillende hoogtes per verdieping: neem het gemiddelde. De tool rekent hiermee uw verwarmd volume uit.'},
+presentDaysWinter:{text:'<strong>Aanwezigheidsdagen per seizoen</strong> — Verdeel je aanwezigheid over winter (oktober–april, 212 dagen) en zomer (mei–september, 153 dagen).<br><br>Dit is belangrijk omdat verwarming vooral in de winter speelt. Een vakantiehuis dat alleen in de zomer wordt gebruikt kost veel minder dan een winterverblijf.<br><br>🏠 Permanent: ~200 winter + ~145 zomer<br>🏡 Halftijds: ~120 winter + ~80 zomer<br>🌴 Zomervakantie: ~30 winter + ~90 zomer<br>❄️ Winterverblijf: ~90 winter + ~30 zomer'},
+woonoppervlak:{text:'<strong>Woonoppervlak (surface habitable)</strong> — De bewoonbare vloeroppervlakte van je woning in m², gemeten binnen de muren. Dit is de wettelijke <em>surface habitable</em> zoals gebruikt op de DPE: alle verwarmde leefruimtes (woon- en slaapkamers, keuken, badkamer, gang), <em>exclusief</em> muren, trappen, kelders, garages, zolders lager dan 1,80&nbsp;m en balkons/terrassen.<br><br>Dit oppervlak is de noemer van de DPE-indicatie: de energie wordt uitgedrukt in kWh per m² per jaar. Staat vaak op je koop-/huurakte of eerdere DPE.',source:'Code de la construction art. R.156-1 (surface habitable) · Méthode 3CL-DPE 2021'},
+volume:{text:'<strong>Verwarmd volume</strong> \u2014 Wordt automatisch berekend als woonoppervlak \u00D7 gemiddelde plafondhoogte. Alleen zelf aanpassen als je het werkelijke volume kent, bijvoorbeeld bij een vide, hoge nok of onverwarmde ruimtes binnen het woonoppervlak. Onverwarmde zolders, garages en kelders tellen niet mee.'},
+ceilingH:{text:'<strong>Gemiddelde plafondhoogte</strong> \u2014 Moderne woningen: 2,5 m. Oude Franse huizen (ma\u00E7onnerie, herenhuizen): vaak 2,7\u20133,0 m. Bij verschillende hoogtes per verdieping: neem het gemiddelde. De tool rekent hiermee je verwarmde volume uit.'},
 ventType:{text:'<strong>Type ventilatie</strong><br><br>🪟 <strong>Natuurlijk:</strong> Via ramen, kieren, roosters. Meeste oude Franse huizen.<br>🔄 <strong>Mechanisch (VMC):</strong> Ventilator zuigt lucht af. Standaard in nieuwere woningen.<br>♻️ <strong>Met warmteterugwinning (VMC double flux):</strong> Bespaart 15–25% op verwarmingskosten.',source:'Infofrankrijk.com'},
 ach:{text:'<strong>Luchtwisseling per uur</strong> — Hoe vaak per uur alle lucht ververst wordt.<br><br>🏚️ Oud en tochtig: 1,0–2,0<br>🏠 Gemiddeld met kieren: 0,5–0,8<br>🏗️ Goed afgedicht: 0,3–0,5<br><br>Bij twijfel: kies 0,6.'},
-hrvEta:{text:'<strong>Rendement warmteterugwinning</strong> — Staat op het typeplaatje van uw VMC double flux. Goede systemen: 80–90%.'},
+hrvEta:{text:'<strong>Rendement warmteterugwinning</strong> — Staat op het typeplaatje van je VMC double flux. Goede systemen: 80–90%.'},
 wallA:{text:'<strong>Muuroppervlakte</strong> — Alle buitenmuren samen, <em>exclusief</em> ramen en deuren.<br><br>Voorbeeld: huis 10×8m, hoogte 2,7m → omtrek 36m × 2,7 = 97 m². Min 15 m² ramen = 82 m².'},
 wallU:{text:'<strong>Isolatiewaarde muren (U-waarde)</strong> — Hoe lager, hoe beter.<br><br>🧱 Dikke stenen muur (>50cm), ongeïsoleerd: U ≈ 1,5–2,5<br>🧱 + 4–5cm isolatie: U ≈ 0,6–0,8<br>🧱 Goed geïsoleerd (10–15cm): U ≈ 0,25–0,40<br><br>R-waarde = 1/U-waarde. R=2,5 → U=0,40.',source:'Infofrankrijk.com · Méthode 3CL-DPE 2021'},
 roofA:{text:'<strong>Dakoppervlakte</strong> — Onbewoonde zolder: oppervlakte plafond eronder. Bewoonde zolder: oppervlakte schuine dak zelf.'},
@@ -39,33 +41,33 @@ persons:{text:'<strong>Aantal personen</strong> — Beïnvloedt warmwater- en ap
 showersPerPerson:{text:'<strong>Douches per dag</strong> — Gemiddeld 0,7–1 per persoon. Een bad ≈ 2 douches (120 liter).'},
 litersPer:{text:'<strong>Liters per douche</strong> — Standaard: 40–60 L. Regendouche: 80–100 L.'},
 dhwType:{text:'<strong>Warmwatersysteem</strong><br><br>⚡ <strong>Elektrische boiler:</strong> Meest voorkomend in FR. Tip: stel in op heures creuses.<br>🔥 <strong>Gasgeiser/ketel:</strong> Vaak gekoppeld aan CV.<br>🌡️ <strong>WP-boiler:</strong> Zuinig (SCOP 2–3).<br>☀️ <strong>Zonneboiler:</strong> Gratis warmte, bijverwarming voor bewolkte dagen.'},
-pvKwp:{text:'<strong>Zonnepanelen vermogen (kWp)</strong> — 1 kWp ≈ 2–3 panelen. Opbrengst: Zuid-FR ±1.400 kWh/j, Noord-FR ±1.100 kWh/j. Staat op uw contract. Geen panelen? Laat op 0.',source:'Infofrankrijk.com, "Handboek Zonnepanelen"'},
+pvKwp:{text:'<strong>Zonnepanelen vermogen (kWp)</strong> — 1 kWp ≈ 2–3 panelen. Opbrengst: Zuid-FR ±1.400 kWh/j, Noord-FR ±1.100 kWh/j. Staat op je contract. Geen panelen? Laat op 0.',source:'Infofrankrijk.com, "Handboek Zonnepanelen"'},
 pvSelfUse:{text:'<strong>Eigenverbruik</strong> — Zonder batterij: 30–50%. Met batterij: 50–70%. Met thuiswerk: 50–60%.'},
 evKmWeek:{text:'<strong>EV kilometers/week</strong> — 200 km/week ≈ 1.900 kWh/jaar aan thuisladen. Geen EV? Laat op 0.'},
 seer:{text:'<strong>SEER (koelrendement)</strong> — SEER 4 = voor €1 stroom krijgt u €4 koeling. Staat op energielabel airco.'},
-price_elec:{text:'<strong>Elektriciteitsprijs</strong> — Kijk op uw factuur bij "prix du kWh TTC".<br><br>Standaard: het gereguleerde tarief (Bleu, optie Base, 3 en 6 kVA) sinds 1 augustus 2026: €0,2001/kWh TTC (9 tot 15 kVA: €0,1985). Het abonnement komt er los bij: €145,76 per jaar bij 3 kVA, €190,81 bij 6 kVA. De tool rekent het abonnement niet mee.',source:'CRE, tarief réglementé, sinds 1 augustus 2026'}
+price_elec:{text:'<strong>Elektriciteitsprijs</strong> — Kijk op je factuur bij "prix du kWh TTC".<br><br>Standaard: het gereguleerde tarief (Bleu, optie Base, 3 en 6 kVA) sinds 1 augustus 2026: €0,2001/kWh TTC (9 tot 15 kVA: €0,1985). Het abonnement komt er los bij: €145,76 per jaar bij 3 kVA, €190,81 bij 6 kVA. De tool rekent het abonnement niet mee.',source:'CRE, tarief réglementé, sinds 1 augustus 2026'}
 };
 
 /* ═══ AI HELPER DEFINITIONS [ai] ═══ */
 var AI={
-wallU:{title:'Muur-assistent',desc:'Beschrijf uw buitenmuren.',type:'select',opts:[
+wallU:{title:'Muur-assistent',desc:'Beschrijf je buitenmuren.',type:'select',opts:[
 ['2.5','Dikke stenen muur (>40cm), ongeïsoleerd'],['1.5','Parpaing (betonblokken), ongeïsoleerd'],
 ['0.8','Stenen muur + dunne isolatie (4-5cm)'],['0.5','Parpaing + 8-10cm isolatie'],
 ['0.35','Goed geïsoleerd (10-15cm)'],['0.25','Zeer goed (15cm+ met dampscherm)']]},
-roofU:{title:'Dak-assistent',desc:'Beschrijf uw daksituatie.',type:'select',opts:[
+roofU:{title:'Dak-assistent',desc:'Beschrijf je daksituatie.',type:'select',opts:[
 ['2.5','Ongeïsoleerd (pannen+latten, geen isolatie)'],['1.5','Laag stro of oud materiaal (<5cm)'],
 ['0.5','Deels geïsoleerd (10cm glaswol)'],['0.25','Goed geïsoleerd (20cm)'],['0.15','Zeer goed (30cm+ of sandwichpanelen)']]},
-floorU:{title:'Vloer-assistent',desc:'Beschrijf uw vloer.',type:'select',opts:[
+floorU:{title:'Vloer-assistent',desc:'Beschrijf je vloer.',type:'select',opts:[
 ['2.0','Tomettes/tegels direct op zand/aarde'],['1.5','Beton op aarde, zonder isolatie'],
 ['1.2','Houten vloer boven kruipruimte'],['0.8','Vloer met dunne isolatie (3-5cm)'],['0.35','Goed geïsoleerd (8-12cm)']]},
-winU:{title:'Raam-assistent',desc:'Welk type beglazing hebt u?',type:'select',opts:[
+winU:{title:'Raam-assistent',desc:'Welk type beglazing heb je?',type:'select',opts:[
 ['4.9','Enkel glas (één laag, koud bij aanraking)'],['2.8','Oud dubbel glas (vóór 2000)'],
 ['1.6','Modern dubbel glas (HR)'],['1.1','Modern HR+ glas'],['0.9','Triple glas (HR++)']]},
 mainScop:{title:'SCOP-assistent',desc:'Welk type warmtepomp?',type:'select',opts:[
 ['2.8','Lucht/lucht (split airco, ouder)'],['3.5','Lucht/lucht (inverter, modern)'],
 ['3.0','Lucht/water (standaard)'],['3.8','Lucht/water (inverter, premium)'],['4.2','Bodem/water (geothermisch)']]},
 pvKwp:{title:'Zonnepanelen-assistent',desc:'Vul het aantal panelen, de leeftijd en oriëntatie in. Ik bereken het vermogen.',type:'pv'},
-pvSelfUse:{title:'Eigenverbruik-assistent',desc:'Ik schat uw eigenverbruikpercentage op basis van uw situatie.',type:'selfuse'}
+pvSelfUse:{title:'Eigenverbruik-assistent',desc:'Ik schat je eigenverbruikpercentage op basis van je situatie.',type:'selfuse'}
 };
 
 /* ═══ INIT ═══ */
@@ -174,7 +176,7 @@ function injectAIHelpers(){
     } else if(h.type==='selfuse'){
       var sty='width:100%;padding:8px;border:1.5px solid #b0c4de;border-radius:6px;font-size:.9em';
       html+='<div style="display:grid;gap:8px">'+
-        '<div><label style="font-size:.85em;font-weight:600">Hebt u een thuisbatterij?</label><select id="'+pid+'_bat" style="'+sty+'">'+
+        '<div><label style="font-size:.85em;font-weight:600">Heb je een thuisbatterij?</label><select id="'+pid+'_bat" style="'+sty+'">'+
           '<option value="0">Nee</option>'+
           '<option value="15">Ja, kleine batterij (3\u20135 kWh)</option>'+
           '<option value="25">Ja, grote batterij (8\u201315 kWh)</option></select></div>'+
@@ -256,7 +258,7 @@ function injectAIHelpers(){
             if(loadBonus>0) uitleg.push('Dagverbruikers: +'+loadBonus+'%');
             res.innerHTML='<strong>Geschat eigenverbruik: '+pct+'%</strong><br>'+
               '<span style="font-size:.85em;color:#555">'+uitleg.join(' \u00B7 ')+'</span><br>'+
-              '<span style="font-size:.82em;color:var(--text-light);display:block;margin-top:4px">'+(pct<40?'Laag eigenverbruik \u2014 overweeg een batterij of verschuif verbruik naar overdag.':pct<60?'Gemiddeld eigenverbruik \u2014 goed resultaat voor een standaard installatie.':pct<75?'Hoog eigenverbruik \u2014 u haalt veel uit uw panelen.':'Zeer hoog eigenverbruik \u2014 maximaal rendement uit uw installatie.')+'</span><br>'+
+              '<span style="font-size:.82em;color:var(--text-light);display:block;margin-top:4px">'+(pct<40?'Laag eigenverbruik \u2014 overweeg een batterij of verschuif verbruik naar overdag.':pct<60?'Gemiddeld eigenverbruik \u2014 goed resultaat voor een standaard installatie.':pct<75?'Hoog eigenverbruik \u2014 je haalt veel uit je panelen.':'Zeer hoog eigenverbruik \u2014 maximaal rendement uit je installatie.')+'</span><br>'+
               '<button type="button" class="ai-apply-btn" data-for="'+fid+'" data-val="'+pct+'" id="'+pid+'_apply3">Overnemen \u2192</button>';
             document.getElementById(pid+'_apply3').addEventListener('click',function(){
               var f=document.getElementById(fid); f.value=pct;
@@ -359,7 +361,7 @@ function buildPresets(){
 /* ═══ APPLIANCES ═══ */
 function buildAppliances(){
   var c=$('#appliances');if(!c)return;
-  var au=$('#applUitleg');if(au)au.textContent=APPARATEN_UITLEG;
+  var au=$('#applUitleg');if(au)au.textContent=jv(APPARATEN_UITLEG);
   c.innerHTML=DEFAULT_APPLIANCES.map(function(a,i){
     return'<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--primary-light);border-radius:6px;margin-bottom:6px">'+
       '<label style="display:flex;align-items:center;gap:8px;font-size:.9em;cursor:pointer">'+
@@ -371,11 +373,11 @@ function buildAppliances(){
 /* ═══ PRICES ═══ */
 function prijsBronTekst(k){
   var i=PRIJS_INFO[k];
-  return (i.status==='vastgesteld'?'Officieel tarief: ':'Standaard, pas aan naar uw factuur. ')+i.bron+(i.toelichting?'. '+i.toelichting:'');
+  return (i.status==='vastgesteld'?'Officieel tarief: ':'Standaard, pas aan naar je factuur. ')+i.bron+(i.toelichting?'. '+jv(i.toelichting):'');
 }
 function buildPriceInputs(){
   var c=$('#prices');if(!c)return;
-  var pu=$('#priceUitleg');if(pu)pu.textContent=PRIJS_UITLEG;
+  var pu=$('#priceUitleg');if(pu)pu.textContent=jv(PRIJS_UITLEG);
   var L={elec:'Elektriciteit',gas:'Aardgas',fioul:'Stookolie',pellet:'Houtpellets',wood:'Stookhout',propaan:'Propaan',petroleum:'Petroleum'};
   c.innerHTML=Object.keys(L).map(function(k){
     return'<div class="field"><label>'+L[k]+' <span class="unit">('+ENERGY_UNITS[k]+')</span></label>'+
@@ -396,7 +398,7 @@ function fetchLivePrices(){
     var inp=document.getElementById('price_elec');
     var src=document.getElementById('price_src_elec');
     if(inp){inp.value=p.value;PRICE_DEFAULTS_USER.elec=p.value}
-    if(src)src.textContent='Officieel tarief: CRE, tarief réglementé Bleu optie Base 6 kVA, TTC, '+p.date+'. '+PRIJS_INFO.elec.toelichting;
+    if(src)src.textContent='Officieel tarief: CRE, tarief réglementé Bleu optie Base 6 kVA, TTC, '+p.date+'. '+jv(PRIJS_INFO.elec.toelichting);
   }).catch(function(){
     // Stil falen: de standaardwaarden blijven staan
   });
@@ -516,7 +518,7 @@ window.computeAndRender=function(){
       '<p><strong>Ventilatie:</strong> 0,34 \u00D7 '+s.ach+' \u00D7 '+s.volume+' = '+fmt1(r.debug.Hvent)+' W/K'+(s.ventType==='hrv'?' \u2192 na WTW: '+fmt1(r.debug.HventEff)+' W/K':'')+'</p>'+
       '<p><strong>Totaal:</strong> H = '+fmt1(r.debug.H)+' W/K</p>'+
       '<p><strong>Zone:</strong> '+z.name+' \u00B7 '+z.hdd+' graaddagen</p>'+
-      '<p><strong>Aanwezigheid:</strong> '+s.presentDaysWinter+' d winter (okt\u2013apr) + '+s.presentDaysSummer+' d zomer (mei\u2013sep) = '+(s.presentDaysWinter+s.presentDaysSummer)+' d/jaar</p>'+
+      '<p><strong>Aanwezigheid:</strong> '+s.presentDaysWinter+' dagen in de winter (okt\u2013apr) + '+s.presentDaysSummer+' dagen in de zomer (mei\u2013sep) = '+(s.presentDaysWinter+s.presentDaysSummer)+' dagen per jaar bewoond</p>'+
       '<p><strong>HDD-verdeling:</strong> 85% winter / 15% zomer (Météo France klimaatnormalen)</p>'+
       '<p><strong>Warmtevraag:</strong> '+fmt0(r.heatDemand)+' kWh/j</p>'+
       '<p style="margin-top:10px;font-size:.85em;color:var(--text-light)">Bron: Méthode 3CL-DPE 2021 · Infofrankrijk.com · Météo France</p>';
@@ -679,7 +681,7 @@ function renderSubsidies(s,r){
     icon:'\u{1F3E0}',
     name:'MaPrimeR\u00E9nov\u2019 Geste',
     desc:'Eenmalige renovatiemaatregel (isolatie, verwarming, ventilatie). Bedrag afhankelijk van inkomen en maatregel. Alleen voor een hoofdverblijf (zelf bewoond of verhuurd als hoofdverblijf) en een woning die minstens 15 jaar oud is (2 jaar bij een warmtepomp die een stookolieketel vervangt). Een tweede woning komt niet in aanmerking.',
-    status:'Mogelijk, als het uw hoofdverblijf is en de woning ouder is dan 15 jaar',
+    status:'Mogelijk, als het je hoofdverblijf is en de woning ouder is dan 15 jaar',
     color:'#B26B00'
   });
 
@@ -689,14 +691,14 @@ function renderSubsidies(s,r){
       icon:'\u{1F3D7}\uFE0F',
       name:'MaPrimeR\u00E9nov\u2019 Ampleur',
       desc:'Combinatierenovatie met \u22652 klassensprongen en \u22652 isolatiemaatregelen. Subsidiabele werken tot \u20AC30.000 (2 klassen) of \u20AC40.000 (3+ klassen); vergoedingspercentage afhankelijk van inkomenscategorie. Verplicht: Mon Accompagnateur R\u00E9nov\u2019 en vooraf een afspraak bij France R\u00E9nov\u2019. Alleen voor een hoofdverblijf (zelf bewoond of verhuurd als hoofdverblijf) en een woning die minstens 15 jaar oud is; een tweede woning komt niet in aanmerking. Sinds 1 september 2026 geldt in een eengezinswoning bovendien: na de werken mag er geen toestel op fossiele brandstof (gas, stookolie, propaan) voor verwarming of warm water blijven of bijkomen.',
-      status:'Mogelijk (DPE '+dpe.letter+'), als het uw hoofdverblijf is en de woning ouder is dan 15 jaar',
+      status:'Mogelijk (DPE '+dpe.letter+'), als het je hoofdverblijf is en de woning ouder is dan 15 jaar',
       color:'#B26B00'
     });
   } else {
     subs.push({
       icon:'\u{1F3D7}\uFE0F',
       name:'MaPrimeR\u00E9nov\u2019 Ampleur',
-      desc:'Combinatierenovatie, vereist DPE E, F of G. Uw woning heeft DPE '+dpe.letter+'.',
+      desc:'Combinatierenovatie, vereist DPE E, F of G. Je woning heeft DPE '+dpe.letter+'.',
       status:'Niet van toepassing (DPE '+dpe.letter+')',
       color:'#999'
     });
@@ -706,7 +708,7 @@ function renderSubsidies(s,r){
   subs.push({
     icon:'\u{1F4B6}',
     name:'CEE (Certificats d\u2019\u00C9conomies d\u2019\u00C9nergie)',
-    desc:'Premies via uw energieleverancier, voor woningen ouder dan 2 jaar. Cumuleerbaar met MaPrimeR\u00E9nov\u2019 par geste; bij een r\u00E9novation d\u2019ampleur zit de CEE-waarde al in de prime verwerkt.',
+    desc:'Premies via je energieleverancier, voor woningen ouder dan 2 jaar. Cumuleerbaar met MaPrimeR\u00E9nov\u2019 par geste; bij een r\u00E9novation d\u2019ampleur zit de CEE-waarde al in de prime verwerkt.',
     status:'Beschikbaar',
     color:'#009B4D'
   });
@@ -740,7 +742,7 @@ function renderSubsidies(s,r){
       '<div style="font-size:.82em;font-weight:600;color:'+sub.color+';white-space:nowrap;flex-shrink:0">'+sub.status+'</div>'+
     '</div>';
   }).join('')+
-  '<div style="font-size:.78em;color:var(--text-light);margin-top:8px;font-style:italic">Stand: juli 2026 (loi de finances 2026, heropening guichet 23 februari 2026). Regels wijzigen regelmatig \u2014 controleer de actuele voorwaarden op france-renov.gouv.fr v\u00F3\u00F3r u een aanvraag doet.</div>';
+  '<div style="font-size:.78em;color:var(--text-light);margin-top:8px;font-style:italic">Stand: juli 2026 (loi de finances 2026, heropening guichet 23 februari 2026). Regels wijzigen regelmatig \u2014 controleer de actuele voorwaarden op france-renov.gouv.fr v\u00F3\u00F3r je een aanvraag doet.</div>';
 }
 
 /* ═══ PDF RAPPORT ═══ */
@@ -824,7 +826,7 @@ window.requestAIExplanation=function(){
   if(!s||!r){btn.textContent='Bereken eerst het resultaat';return}
   btn.textContent='Even geduld...';btn.disabled=true;
   div.style.display='block';
-  div.innerHTML='<em>De AI-assistent analyseert uw resultaten...</em>';
+  div.innerHTML='<em>De AI-assistent analyseert je resultaten...</em>';
 
   fetch('https://if-tools-api.vercel.app/api/energy-explain',{
     method:'POST',
@@ -866,7 +868,7 @@ window.requestAIExplanation=function(){
     div.innerHTML=html;
     btn.textContent='Opnieuw uitleggen';btn.disabled=false;
   }).catch(function(){
-    div.innerHTML='<p>De AI-assistent is momenteel niet beschikbaar. Hieronder een samenvatting op basis van uw invoer:</p>'+buildFallbackExplanation(s,r);
+    div.innerHTML='<p>De AI-assistent is momenteel niet beschikbaar. Hieronder een samenvatting op basis van je invoer:</p>'+buildFallbackExplanation(s,r);
     btn.textContent='Opnieuw proberen';btn.disabled=false;
   });
 };
@@ -877,11 +879,11 @@ function buildFallbackExplanation(s,r){
   var biggest='verwarming';var bigVal=r.costs.verwarming;
   if(r.costs.tapwater>bigVal){biggest='warm water';bigVal=r.costs.tapwater}
   if(r.costs.apparaten>bigVal){biggest='apparaten';bigVal=r.costs.apparaten}
-  return'<p>Uw woning in de zone <strong>'+( zn[s.zone]||s.zone)+'</strong> met een verwarmd volume van <strong>'+s.volume+' m\u00B3</strong> en <strong>'+(ht[s.mainType]||s.mainType)+'</strong> als hoofdverwarming kost naar schatting <strong>'+eur(r.totalCost)+'</strong> per jaar aan energie.</p>'+
-    '<p>U bent <strong>'+s.presentDaysWinter+' dagen in de winter</strong> en <strong>'+s.presentDaysSummer+' dagen in de zomer</strong> aanwezig. '+
-    (s.winU>3?'<strong>Opvallend:</strong> uw ramen hebben een hoge U-waarde ('+s.winU+'). Dubbel glas zou hier al een groot verschil maken. ':'')+
-    (s.roofU>1?'<strong>Tip:</strong> uw dak is matig geïsoleerd (U='+s.roofU+'). Dakisolatie is vaak de meest rendabele investering. ':'')+
-    '</p><p style="font-size:.85em;color:var(--text-light)">Dit is een automatische samenvatting. Voor een uitgebreidere analyse, stel uw vraag aan Caf\u00E9 Claude op Infofrankrijk.com.</p>';
+  return'<p>Je woning in de zone <strong>'+( zn[s.zone]||s.zone)+'</strong> met een verwarmd volume van <strong>'+s.volume+' m\u00B3</strong> en <strong>'+(ht[s.mainType]||s.mainType)+'</strong> als hoofdverwarming kost naar schatting <strong>'+eur(r.totalCost)+'</strong> per jaar aan energie.</p>'+
+    '<p>Je bent <strong>'+s.presentDaysWinter+' dagen in de winter</strong> en <strong>'+s.presentDaysSummer+' dagen in de zomer</strong> aanwezig. '+
+    (s.winU>3?'<strong>Opvallend:</strong> je ramen hebben een hoge U-waarde ('+s.winU+'). Dubbel glas zou hier al een groot verschil maken. ':'')+
+    (s.roofU>1?'<strong>Tip:</strong> je dak is matig geïsoleerd (U='+s.roofU+'). Dakisolatie is vaak de meest rendabele investering. ':'')+
+    '</p><p style="font-size:.85em;color:var(--text-light)">Dit is een automatische samenvatting. Voor een uitgebreidere analyse, stel je vraag aan Caf\u00E9 Claude op Infofrankrijk.com.</p>';
 }
 
 /* ═══ DOSSIERFRANRKIJK SAVE ═══ */
@@ -955,8 +957,8 @@ window.saveToDF=function(){
   // Subsidies
   inhoud+='## Subsidies voor energierenovatie'+nl+nl+
     '- **MaPrimeR\u00E9nov\u2019 Geste** \u2014 eenmalige renovatiemaatregel (isolatie, verwarming, ventilatie), alleen voor een hoofdverblijf van minstens 15 jaar oud'+nl+
-    '- **MaPrimeR\u00E9nov\u2019 Ampleur** \u2014 combinatierenovatie, vereist DPE E/F/G, een hoofdverblijf van minstens 15 jaar oud en (in een eengezinswoning) geen toestel op fossiele brandstof na de werken'+(dpe2.index>=4?' **(mogelijk voor uw woning, als het uw hoofdverblijf is)**':'')+''+nl+
-    '- **CEE** \u2014 premies via uw energieleverancier, cumuleerbaar'+nl+
+    '- **MaPrimeR\u00E9nov\u2019 Ampleur** \u2014 combinatierenovatie, vereist DPE E/F/G, een hoofdverblijf van minstens 15 jaar oud en (in een eengezinswoning) geen toestel op fossiele brandstof na de werken'+(dpe2.index>=4?' **(mogelijk voor je woning, als het je hoofdverblijf is)**':'')+''+nl+
+    '- **CEE** \u2014 premies via je energieleverancier, cumuleerbaar'+nl+
     '- **\u00C9co-PTZ** \u2014 rentevrije lening tot \u20AC50.000'+nl+
     '- **TVA 5,5%** \u2014 verlaagd btw-tarief op renovatiewerken'+nl+nl+
     '> Sinds 23 feb 2026: afspraak bij France R\u00E9nov\u2019 verplicht v\u00F3\u00F3r elke MPR-aanvraag. De meeste subsidies moeten v\u00F3\u00F3r aanvang van de werken worden aangevraagd.'+nl+nl;
@@ -1114,12 +1116,12 @@ window.renderDPE=function(){
       txt+='<strong>Klasse '+afst.doel+' bereiken:</strong> '+afst.tekst+'.';
       if(afst.ep>0) txt+=' Voor de energie is dat '+fmt0(afst.ep*floorA)+' kWh EP per jaar voor de hele woning.';
     }else{
-      txt+='Uw woning valt in de beste energieklasse (A). Uitstekend!';
+      txt+='Je woning valt in de beste energieklasse (A). Uitstekend!';
     }
     if(eind<DPE_KLASSEN.length-1&&dpeFull.details.drempels){
       var gE=dpeFull.details.drempels.ep[eind],gG=dpeFull.details.drempels.ges[eind];
       if(eind>0) txt+='<br><br>';
-      txt+='<strong>Marge tot klasse '+DPE_KLASSEN[eind+1].letter+':</strong> u zit '+fmt0(Math.max(0,gE-Math.floor(kwhM2)))+' kWh EP/m² onder de energiegrens van '+fmt0(gE)+' en '+fmt0(Math.max(0,gG-Math.floor(dpeFull.perM2.ges)))+' kg CO₂/m² onder de CO₂-grens van '+fmt0(gG)+'.';
+      txt+='<strong>Marge tot klasse '+DPE_KLASSEN[eind+1].letter+':</strong> je zit '+fmt0(Math.max(0,gE-Math.floor(kwhM2)))+' kWh EP/m² onder de energiegrens van '+fmt0(gE)+' en '+fmt0(Math.max(0,gG-Math.floor(dpeFull.perM2.ges)))+' kg CO₂/m² onder de CO₂-grens van '+fmt0(gG)+'.';
     }
     distEl.innerHTML=txt;
     distCard.style.display='block';
@@ -1132,7 +1134,7 @@ window.renderDPE=function(){
     var ban=VERHUURVERBODEN.find(function(v){return v.letter===dpe.letter});
     if(ban){
       rentalCard.style.display='block';
-      rentalText.innerHTML='<strong>'+ban.tekst+'</strong><br><br>Dit geldt voor de <em>passoires thermiques</em> (energielekken) volgens de Loi Climat et Résilience (2021). Als u uw woning als hoofdverblijf verhuurt of wilt verhuren, moet zij minstens klasse F halen, vanaf 1 januari 2028 klasse E en vanaf 1 januari 2034 klasse D.';
+      rentalText.innerHTML='<strong>'+ban.tekst+'</strong><br><br>Dit geldt voor de <em>passoires thermiques</em> (energielekken) volgens de Loi Climat et Résilience (2021). Als je je woning als hoofdverblijf verhuurt of wilt verhuren, moet zij minstens klasse F halen, vanaf 1 januari 2028 klasse E en vanaf 1 januari 2034 klasse D.';
     }else if(dpe.letter==='D'||dpe.letter==='E'){
       rentalCard.style.display='block';
       rentalCard.style.background='rgba(245,166,35,0.08)';
@@ -1140,8 +1142,8 @@ window.renderDPE=function(){
       rentalCard.querySelector('h3').style.color='#F5A623';
       rentalCard.querySelector('h3').innerHTML='⚠ Aandachtspunt verhuur';
       rentalText.innerHTML=dpe.letter==='E'?
-        'Woningen met label E mogen vanaf <strong>1 januari 2034</strong> niet meer als hoofdverblijf verhuurd worden, ook niet bij verlenging van de huur. U hebt nog tijd om te renoveren, maar plan vooruit.':
-        'Uw woning valt in klasse D. Momenteel is er geen verhuurverbod, maar de trend is dalend. Overweeg verbeteringen om waardevermindering te voorkomen.';
+        'Woningen met label E mogen vanaf <strong>1 januari 2034</strong> niet meer als hoofdverblijf verhuurd worden, ook niet bij verlenging van de huur. Je hebt nog tijd om te renoveren, maar plan vooruit.':
+        'Je woning valt in klasse D. Momenteel is er geen verhuurverbod, maar de trend is dalend. Overweeg verbeteringen om waardevermindering te voorkomen.';
     }else{
       rentalCard.style.display='none';
     }
@@ -1226,8 +1228,8 @@ var FLOW=[
    ['roof','Dak'],['walls','Muren'],['windows','Ramen (HR-glas)'],['floor','Vloer']]},
  {id:'heating',q:'Wat is de hoofdverwarming?',opts:[
    ['hp','Warmtepomp'],['gas','Gasketel'],['fioul','Stookolie'],['wood','Houtkachel'],['pellet','Pelletketel'],['elec','Elektrisch']]},
- {id:'usage',q:'Hoe gebruikt u de woning?',opts:[
-   ['permanent','\U0001F3E0 Permanent'],['halftijds','\U0001F3E1 Halftijds'],['zomer','\U0001F334 Zomervakantie'],['winter','\u2744\uFE0F Winterverblijf']]}
+ {id:'usage',q:'Hoe gebruik je de woning?',opts:[
+   ['permanent','\u{1F3E0} Permanent'],['halftijds','\u{1F3E1} Halftijds'],['zomer','\u{1F334} Zomervakantie'],['winter','\u2744\uFE0F Winterverblijf']]}
 ];
 
 function bot(html){var b=document.createElement('div');b.className='chat-bubble chat-bot';b.innerHTML=html;chat.appendChild(b);scroll()}
@@ -1290,8 +1292,8 @@ window.finishIntake=function(testAnswers){
   if(up){document.querySelectorAll('.presence-preset').forEach(function(b){
     b.classList.toggle('active',num(b.dataset.w,-1)===up.winter&&num(b.dataset.s,-1)===up.summer)});}
   if(chat){
-    bot('<div class="chat-summary"><strong>Uw startpakket staat klaar.</strong><br>'+pkg.summary.join('<br>')+
-      '<br><br>In het overzicht kunt u elke waarde controleren en bijstellen \u2014 de berekening loopt live mee.</div>');
+    bot('<div class="chat-summary"><strong>Je startpakket staat klaar.</strong><br>'+pkg.summary.join('<br>').replace(/ d\/j\)/g,' dagen per jaar bewoond)')+
+      '<br><br>In het overzicht kun je elke waarde controleren en bijstellen \u2014 de berekening loopt live mee.</div>');
     var go=document.createElement('button');go.className='btn-primary';go.style.alignSelf='center';go.textContent='Naar het overzicht \u2192';
     go.addEventListener('click',function(){window.wizardGoTo('2','main');liveRecalc()});
     chat.appendChild(go);scroll();
@@ -1323,8 +1325,8 @@ function vulAannames(){
   var ul=$('#aannamesLijst');if(!ul)return;
   var f=function(x){return String(x).replace('.',',')};
   var items=[
-    'Energieprijzen: '+PRIJS_UITLEG,
-    'Apparaten: '+APPARATEN_UITLEG,
+    'Energieprijzen: '+jv(PRIJS_UITLEG),
+    'Apparaten: '+jv(APPARATEN_UITLEG),
     'Isolatiewaarden: '+U_UITLEG,
     'DPE-indicatie: elektriciteit telt mee met de wettelijke primaire-energiefactor '+f(dpePefElec())+' (1,9 tot en met 31 december 2026, 1,7 vanaf 1 januari 2027).'
   ];
@@ -1333,7 +1335,7 @@ function vulAannames(){
 document.addEventListener('DOMContentLoaded',function(){
   vulAannames();
   chat=document.getElementById('intakeChat');
-  if(chat){bot('Welkom! Ik stel u zes korte vragen en zet daarna een compleet startpakket voor uw woning klaar.');ask()}
+  if(chat){bot('Welkom! Ik stel je zes korte vragen en zet daarna een compleet startpakket voor je woning klaar.');ask()}
   var dash=document.querySelector('.slide[data-section="2"]');
   if(dash)['input','change'].forEach(function(ev){
     dash.addEventListener(ev,function(){clearTimeout(debTimer);debTimer=setTimeout(liveRecalc,250)});
