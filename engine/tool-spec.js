@@ -308,7 +308,7 @@ const TOOL_SPEC = {
       label:    'Liters per douche',
       unit:     'L',
       type:     'number',
-      default:  55,
+      default:  56,
       min:      5,
       max:      200,
       validate: (v) => (v >= 5 && v <= 200) || 'Liters per douche moet tussen 5 en 200 liggen.'

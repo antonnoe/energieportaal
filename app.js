@@ -370,6 +370,14 @@ function buildAppliances(){
   }).join('');
 }
 
+/* ═══ KLIMAAT ═══ */
+function klimaatTekst(k){
+  if(!k)return'';
+  var hoogte=k.hoogteklasse==='hoog'?'vanaf 800 m':'tot 400 m';
+  if(k.bron==='3cl')return'DPE-methode 3CL, zone '+k.zone3cl+', '+hoogte;
+  return'benaderd, geschaald vanuit Zuid-West, geen 3CL-waarde';
+}
+
 /* ═══ PRICES ═══ */
 function prijsBronTekst(k){
   var i=PRIJS_INFO[k];
@@ -429,7 +437,7 @@ function gatherState(){
     presentDaysWinter:Math.min(212,Math.max(0,num(v('presentDaysWinter'),155))),presentDaysSummer:Math.min(153,Math.max(0,num(v('presentDaysSummer'),105))),awaySetpoint:num(v('awaySetpoint'),8),
     mainType:v('mainType','hp'),mainScop:num(v('mainScop'),3.2),mainEta:num(v('mainEta'),0.9),
     auxType:v('auxType','none'),auxSharePreset:v('auxSharePreset','25'),auxShareCustom:num(v('auxShareCustom'),25),auxScop:num(v('auxScop'),3.2),auxEta:num(v('auxEta'),0.85),
-    persons:num(v('persons'),2),showersPerPerson:num(v('showersPerPerson'),1),litersPer:num(v('litersPer'),55),
+    persons:num(v('persons'),2),showersPerPerson:num(v('showersPerPerson'),1),litersPer:num(v('litersPer'),56),
     dhwType:v('dhwType','elec'),dhwScop:num(v('dhwScop'),2.5),dhwEta:num(v('dhwEta'),0.9),
     pvKwp:num(v('pvKwp'),0),pvSelfUse:num(v('pvSelfUse'),60),pvExportMode:v('pvExportMode','nvt'),pvExportTariff:num(v('pvExportTariff'),TERUGLEVER_TARIEF),
     acOn:$('#acOn')?$('#acOn').checked:false,seer:num(v('seer'),4.0),appls:ap,
@@ -506,6 +514,8 @@ window.computeAndRender=function(){
   var gp=$('#gebruiktePrijzen');if(gp)gp.textContent='Gerekend met: '+prijsRegels(s).join('; ')+'.';
   var eb=$('#energyBalance');
   if(eb)eb.innerHTML=rw('Warmtevraag',fmt0(r.heatDemand)+' kWh')+rw('Verwarming hoofd',fmt0(r.verbruik.heatMain)+' kWh')+rw('Verwarming bij',fmt0(r.verbruik.heatAux)+' kWh')+rw('Warm water',fmt0(r.verbruik.tapwater)+' kWh')+rw('Bruto elektra',fmt0(r.verbruik.brutoElec)+' kWh')+rw('PV eigen','-'+fmt0(r.verbruik.pvEigen)+' kWh')+rw('Netto van net',fmt0(r.verbruik.nettoElec)+' kWh');
+  var fb=$('#factuurVerbruik');
+  if(fb)fb.innerHTML=(r.factuur&&r.factuur.length)?r.factuur.map(function(x){return'<div class="result-row"><span class="label">'+x.naam.charAt(0).toUpperCase()+x.naam.slice(1)+'</span><span class="val" style="text-align:right">'+x.tekst+'</span></div>'}).join('')+'<p style="font-size:.82em;color:var(--text-light);margin-top:6px">Dit is het verbruik in de eenheid van je factuur, gerekend met dezelfde omrekening als de kosten. Vergelijk het met je eigen factuur: wijkt het sterk af, pas dan de isolatie, de aanwezige dagen of het rendement aan.</p>':'';
   var bars=$('#costBars');
   if(bars){
     var it=[{l:'Verwarming',v:Math.max(0,r.costs.verwarming)},{l:'Warm water',v:Math.max(0,r.costs.tapwater)},{l:'Apparaten',v:Math.max(0,r.costs.apparaten)},{l:'Koeling',v:Math.max(0,r.costs.koeling)},{l:'EV',v:Math.max(0,r.costs.ev)},{l:'Zwembad',v:Math.max(0,r.costs.zwembad)}].filter(function(x){return x.v>1});
@@ -518,10 +528,10 @@ window.computeAndRender=function(){
     gs.innerHTML='<p><strong>Transmissie:</strong> H = \u03A3(U\u00D7A) = '+fmt1(r.debug.UA)+' W/K</p>'+
       '<p><strong>Ventilatie:</strong> 0,34 \u00D7 '+s.ach+' \u00D7 '+s.volume+' = '+fmt1(r.debug.Hvent)+' W/K'+(s.ventType==='hrv'?' \u2192 na WTW: '+fmt1(r.debug.HventEff)+' W/K':'')+'</p>'+
       '<p><strong>Totaal:</strong> H = '+fmt1(r.debug.H)+' W/K</p>'+
-      '<p><strong>Zone:</strong> '+z.name+' \u00B7 '+fmt0(r.debug.DH19/24)+' graaddagen (basis 19 \u00B0C, DPE-methode 3CL)</p>'+
+      '<p><strong>Zone:</strong> '+z.name+' \u00B7 '+fmt0(r.debug.DH19/24)+' graaddagen (basis 19 \u00B0C, '+klimaatTekst(r.debug.klimaat)+')</p>'+
       '<p><strong>Vloer:</strong> Ue '+r.debug.floorUe.toFixed(2).replace('.',',')+' W/m\u00B2K (3CL rekent bij vloer op terre-plein met Ue in plaats van Upb) \u00B7 <strong>Plafond:</strong> b '+String(B_ZOLDER).replace('.',',')+' (sterk geventileerde zolder)</p>'+
       '<p><strong>Aanwezigheid:</strong> '+s.presentDaysWinter+' dagen in de winter (okt\u2013apr) + '+s.presentDaysSummer+' dagen in de zomer (mei\u2013sep) = '+(s.presentDaysWinter+s.presentDaysSummer)+' dagen per jaar bewoond</p>'+
-      '<p><strong>Verdeling over het jaar:</strong> '+Math.round((1-DH19_ZOMER_AANDEEL)*100)+'% van de graaduren valt in oktober tot en met april, '+Math.round(DH19_ZOMER_AANDEEL*100)+'% in mei tot en met september (3CL, zone Zuid-West). Op de dagen dat je er niet bent rekent de tool met '+s.awaySetpoint+' \u00B0C.</p>'+
+      '<p><strong>Verdeling over het jaar:</strong> '+Math.round((1-r.debug.klimaat.aandeelZomer)*100)+'% van de graaduren valt in oktober tot en met april, '+Math.round(r.debug.klimaat.aandeelZomer*100)+'% in mei tot en met september ('+(r.debug.klimaat.bron==='3cl'?'3CL, zone '+r.debug.klimaat.zone3cl:'benaderd, zoals Zuid-West')+'). Op de dagen dat je er niet bent rekent de tool met '+s.awaySetpoint+' \u00B0C.</p>'+
       '<p><strong>Warmtevraag:</strong> '+fmt0(r.heatDemand)+' kWh/j</p>'+
       '<p style="margin-top:10px;font-size:.85em;color:var(--text-light)">Bron: Méthode 3CL-DPE 2021 · Peil · Infofrankrijk.com</p>';
   }
@@ -1330,13 +1340,20 @@ function vulAannames(){
     'Energieprijzen: '+jv(PRIJS_UITLEG),
     'Apparaten: '+jv(APPARATEN_UITLEG),
     'Isolatiewaarden: '+U_UITLEG,
-    'Warmtevraag: volgens de DPE-methode (3CL) met 19 graden binnen, de vloer met Ue (bij vloer op terre-plein, vide sanitaire of kelder) en het plafond met b '+f(B_ZOLDER)+' (sterk geventileerde zolder). Op de dagen dat je er niet bent rekent de tool met de temperatuur bij afwezigheid, standaard 8 graden (vorstvrij): dat is een aanname van de tool, je kunt hem aanpassen. Buiten Zuid-West zijn de graaduren geschaald met de graaddagen per klimaatzone. Warm water telt alleen de dagen dat je er bent.',
-    'DPE-indicatie: elektriciteit telt mee met de wettelijke primaire-energiefactor '+f(dpePefElec())+' (1,9 tot en met 31 december 2026, 1,7 vanaf 1 januari 2027).'
+    'Warmtevraag: volgens de DPE-methode (3CL) met 19 graden binnen, de vloer met Ue (bij vloer op terre-plein, vide sanitaire of kelder) en het plafond met b '+f(B_ZOLDER)+' (sterk geventileerde zolder). De graaduren (DH19) komen uit de 3CL-tabel in Peil, per klimaatzone en hoogteklasse. Waar die tabel geen vastgestelde waarde heeft (het berggebied, en Noord/Parijs boven 800 meter) is het een benadering: geschaald vanuit Zuid-West met de graaddagen per klimaatzone. Welke van de twee geldt, staat bij de grondslagen. Op de dagen dat je er niet bent rekent de tool met de temperatuur bij afwezigheid, standaard 8 graden (vorstvrij): dat is een aanname van de tool, je kunt hem aanpassen. Warm water telt alleen de dagen dat je er bent, met 56 liter van 40 graden per persoon per dag (de 3CL-conventie).',
+    'DPE-indicatie: rekent met dezelfde vloer, hetzelfde plafond en dezelfde graaduren als het verbruik, maar conventioneel (365 dagen, 19 graden). Elektriciteit telt mee met de wettelijke primaire-energiefactor '+f(dpePefElec())+' (1,9 tot en met 31 december 2026, 1,7 vanaf 1 januari 2027).'
   ];
   ul.innerHTML=items.map(function(x){return'<li>'+x+'</li>'}).join('');
 }
+/* Bronnenblok: de prijzen met hun bron en periode, zoals ze in Peil staan (PRIJS_INFO), niet als vaste tekst. */
+function vulPrijsBronnen(){
+  var pb=$('#prijsBronnen');if(!pb)return;
+  var stand=(typeof peilStandNl==='function')?peilStandNl():'';
+  pb.textContent='Energieprijzen (stand uit Peil'+(stand?' van '+stand:'')+'): '+Object.keys(PRIJS_INFO).map(function(k){return PRIJS_NAAM[k]+': '+PRIJS_INFO[k].bron}).join('; ')+'; apparaatverbruik: ADEME, 2026';
+}
 document.addEventListener('DOMContentLoaded',function(){
   vulAannames();
+  vulPrijsBronnen();
   chat=document.getElementById('intakeChat');
   if(chat){bot('Welkom! Ik stel je zes korte vragen en zet daarna een compleet startpakket voor je woning klaar.');ask()}
   var dash=document.querySelector('.slide[data-section="2"]');

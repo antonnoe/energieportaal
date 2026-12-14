@@ -63,7 +63,7 @@
                 <option value="false" selected>Nee</option>
                 <option value="true">Ja</option>
               </select>
-              <div class="help">Alleen van belang voor de DPE-indicatie: boven 800 meter gelden in de klimaatzones H1b, H1c en H2d (onder meer Alpen, Jura, Vogezen en Massif central) ruimere grenzen voor de klassen E en F. In de Pyreneeën (zone H2c) gelden ze niet; kies dan Nee.</div>
+              <div class="help">Boven 800 meter is het kouder: de berekening gebruikt dan de graaduren voor die hoogte. Voor de DPE-indicatie gelden bovendien in de klimaatzones H1b, H1c en H2d (onder meer Alpen, Jura, Vogezen en Massif central) ruimere grenzen voor de klassen E en F. In de Pyreneeën (zone H2c) gelden die grenzen niet, maar de graaduren wel. Tussen 400 en 800 meter rekent de tool met de graaduren tot 400 meter: kies dan Nee.</div>
             </div>
           </div>
 
@@ -296,7 +296,7 @@
             </div>
             <div class="field">
               <label>Liters per douche</label>
-              <input type="number" id="litersPer" value="55" min="20" max="150" step="5">
+              <input type="number" id="litersPer" value="56" min="20" max="150" step="5">
               <div class="help">Gemiddeld 40–60 liter. Regendouche: 80–100 liter.</div>
             </div>
           </div>
@@ -479,8 +479,14 @@
           <div id="dpeConvBar" style="margin:12px 0"></div>
           <div id="dpeConvNumbers" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"></div>
           <p style="font-size:.82em;color:var(--text-light);line-height:1.6;margin-top:12px">
-            Indicatie op basis van conventioneel gebruik (365 dagen, 19&nbsp;°C). Deze DPE-indicatie is een benadering en geen officiële DPE. De tool rekent de verwarming vereenvoudigd (zonder interne en zonnewinsten en koudebruggen, met eigen graaddagen per zone) en telt eigen zonnestroom en de hulpenergie van pompen en ketels niet mee. Alleen een gecertificeerde diagnostiqueur kan een DPE opstellen.
+            Indicatie op basis van conventioneel gebruik (365 dagen, 19&nbsp;°C). Deze DPE-indicatie is een benadering en geen officiële DPE. De tool rekent de verwarming vereenvoudigd (zonder interne en zonnewinsten en koudebruggen, met de graaduren van de 3CL-methode waar die voor jouw zone bekend zijn en anders benaderd) en telt eigen zonnestroom en de hulpenergie van pompen en ketels niet mee. Alleen een gecertificeerde diagnostiqueur kan een DPE opstellen.
           </p>
+        </div>
+
+        <!-- Verbruik in de eenheid van de factuur -->
+        <div class="result-card">
+          <h3>Verbruik zoals op je factuur</h3>
+          <div id="factuurVerbruik"></div>
         </div>
 
         <!-- Energiebalans -->
@@ -620,12 +626,12 @@
           <strong>Bronnen en verantwoording:</strong><br>
           Méthode 3CL-DPE 2021 — Arrêté du 31 mars 2021, Ministère de la Transition Écologique (warmteverliesberekening, U-waarden)<br>
           ADEME — Agence de l'Environnement et de la Maîtrise de l'Énergie (referentiewaarden, Observatoire DPE)<br>
-          Météo France — langjarige klimaatnormalen (graaddagen HDD/CDD per zone)<br>
+          Méthode 3CL-DPE 2021, annexe 1, par. 18.2 — graaduren DH19 per klimaatzone en hoogteklasse (via Peil); Météo France — koeldagen per zone en de graaddagen waar de 3CL-tabel geen waarde heeft<br>
           RE2020 / Règles Th-U — thermische regelgeving (referentie U-waarden materialen)<br>
           Infofrankrijk.com — redactionele vertaling en praktische context voor Nederlandse doelgroep<br>
           Christian von Klösterlein — "Klussen in Frankrijk" (handboek): <a href="https://infofrankrijk.com/klussen-in-frankrijk-van-meesterklusser-christian-von-klosterlein/" target="_blank" rel="noopener">infofrankrijk.com/klussen-in-frankrijk-van-meesterklusser-christian-von-klosterlein</a><br>
           Rob van der Meulen — "Warmteverliezen": <a href="https://infofrankrijk.com/warmteverliezen/" target="_blank" rel="noopener">infofrankrijk.com/warmteverliezen</a><br>
-          Energieprijzen: CRE (tarief réglementé elektriciteit, 1 augustus 2026), SDES/DGEC (gas en fioul, gemiddelde 2025), ADEME (pellets en hout, 2025; apparaatverbruik, 2026)<br>
+          <span id="prijsBronnen">Energieprijzen: stand uit Peil, met de periode van elke prijs.</span><br>
           <br>
           <strong>Verificatie:</strong> Het IF-voorbeeldhuis (156 m³, ongeïsoleerd) geeft in deze tool 14.133 W piekvermogen vs. 13.260 W in het IF-artikel (vuistregelmethode). Verschil 6,6% — binnen de marge van de vereenvoudigde vuistregelmethode.<br>
           <br>
