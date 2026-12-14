@@ -15,7 +15,7 @@ var fmt1=function(x){return new Intl.NumberFormat('nl-NL',{maximumFractionDigits
 
 /* ═══ FIELD INFO DATABASE [i] ═══ */
 var INFO={
-zone:{text:'<strong>Klimaatzone</strong> — Frankrijk kent 6 klimaatzones, van de warme Middellandse Zeekust tot koude berggebieden. De zone bepaalt het aantal <em>graaddagen</em>: hoe meer graaddagen, hoe meer je stookt. Kies bij twijfel de koudere optie.',source:'Météo France klimaatnormalen · Infofrankrijk.com/klussen/verwarming'},
+zone:{text:'<strong>Klimaatzone</strong> — Frankrijk kent 6 klimaatzones, van de warme Middellandse Zeekust tot koude berggebieden. De zone bepaalt het aantal <em>graaddagen</em>: hoe meer graaddagen, hoe meer je stookt. Kies bij twijfel de koudere optie.',source:'3CL-DPE 2021, graaduren via Peil · Infofrankrijk.com/klussen/verwarming'},
 setpoint:{text:'<strong>Binnentemperatuur</strong> — De temperatuur die je prettig vindt. Standaard 19°C: de conventie van de DPE-methode (3CL) en de ADEME-aanbeveling. Elke graad hoger kost circa 7% meer energie. De meeste Nederlanders kiezen 20–21°C.',source:'DPE-methode 3CL, ADEME Guide Chauffage 2024, Peil'},
 awaySetpoint:{text:'<strong>Temperatuur bij afwezigheid</strong> — Standaard 8°C: vorstvrij, om bevriezing van leidingen te voorkomen. Dit is een aanname van de tool; pas het aan als je de verwarming bij afwezigheid hoger laat staan.'},
 presentDaysWinter:{text:'<strong>Aanwezigheidsdagen per seizoen</strong> — Verdeel je aanwezigheid over winter (oktober–april, 212 dagen) en zomer (mei–september, 153 dagen).<br><br>Dit is belangrijk omdat verwarming vooral in de winter speelt. Een vakantiehuis dat alleen in de zomer wordt gebruikt kost veel minder dan een winterverblijf.<br><br>🏠 Permanent: ~200 winter + ~145 zomer<br>🏡 Halftijds: ~120 winter + ~80 zomer<br>🌴 Zomervakantie: ~30 winter + ~90 zomer<br>❄️ Winterverblijf: ~90 winter + ~30 zomer'},
@@ -1355,7 +1355,7 @@ document.addEventListener('DOMContentLoaded',function(){
   vulAannames();
   vulPrijsBronnen();
   chat=document.getElementById('intakeChat');
-  if(chat){bot('Welkom! Ik stel je zes korte vragen en zet daarna een compleet startpakket voor je woning klaar.');ask()}
+  if(chat){bot('Welkom! Ik stel je zeven korte vragen en zet daarna een compleet startpakket voor je woning klaar.');ask()}
   var dash=document.querySelector('.slide[data-section="2"]');
   if(dash)['input','change'].forEach(function(ev){
     dash.addEventListener(ev,function(){clearTimeout(debTimer);debTimer=setTimeout(liveRecalc,250)});

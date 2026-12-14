@@ -22,5 +22,5 @@ Vanilla HTML/CSS/JS wizard (geen framework, geen build step).
 
 - Infofrankrijk.com, "De isolatie van het Franse huis" (Rob van der Meulen)
 - Infofrankrijk.com, "De keuze van het verwarmingssysteem" (Aat de Kwaasteniet / Rob van der Meulen)
-- Météo France (HDD/CDD klimaatnormalen)
+- Méthode 3CL-DPE 2021 (graaduren DH19 via Peil; Météo France voor koeldagen en waar de 3CL-tabel geen waarde heeft)
 - ADEME / Ministère de la Transition Écologique (DPE-methodiek)
