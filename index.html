@@ -70,12 +70,12 @@
           <div class="field-row two-col">
             <div class="field">
               <label>Gewenste binnentemperatuur <span class="unit">(°C)</span></label>
-              <input type="number" id="setpoint" value="20" min="10" max="30" step="0.5">
+              <input type="number" id="setpoint" value="19" min="10" max="30" step="0.5">
               <div class="help">De meeste mensen kiezen 19–21°C. Elke graad hoger kost circa 7% meer energie.</div>
             </div>
             <div class="field">
               <label>Temperatuur bij afwezigheid <span class="unit">(°C)</span></label>
-              <input type="number" id="awaySetpoint" value="12" min="5" max="20" step="1">
+              <input type="number" id="awaySetpoint" value="8" min="5" max="20" step="1">
               <div class="help">Vorstbescherming: minimaal 7°C. Bij vakantiehuis vaak 10–12°C.</div>
             </div>
           </div>
@@ -464,6 +464,7 @@
           <h2 class="slide-title">Je Energierapport</h2>
           <div class="big-number" id="totalCost">€ —</div>
           <div class="sub">Geschatte jaarlijkse energiekosten · <span id="perMonth">€ —</span></div>
+          <div class="sub" id="gebruiktePrijzen" style="margin-top:6px"></div>
         </div>
 
         <!-- Kostenopbouw -->

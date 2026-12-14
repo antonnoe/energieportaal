@@ -16,8 +16,8 @@ var fmt1=function(x){return new Intl.NumberFormat('nl-NL',{maximumFractionDigits
 /* ═══ FIELD INFO DATABASE [i] ═══ */
 var INFO={
 zone:{text:'<strong>Klimaatzone</strong> — Frankrijk kent 6 klimaatzones, van de warme Middellandse Zeekust tot koude berggebieden. De zone bepaalt het aantal <em>graaddagen</em>: hoe meer graaddagen, hoe meer je stookt. Kies bij twijfel de koudere optie.',source:'Météo France klimaatnormalen · Infofrankrijk.com/klussen/verwarming'},
-setpoint:{text:'<strong>Binnentemperatuur</strong> — De temperatuur die je prettig vindt. In Frankrijk is 19°C de officiële ADEME-aanbeveling. Elke graad hoger kost circa 7% meer energie. De meeste Nederlanders kiezen 20–21°C.',source:'ADEME, Guide Chauffage 2024'},
-awaySetpoint:{text:'<strong>Vorstbescherming</strong> — Minimaal 7°C om bevriezing van leidingen te voorkomen. Vakantiehuis dat maandenlang leegstaat: 10–12°C.'},
+setpoint:{text:'<strong>Binnentemperatuur</strong> — De temperatuur die je prettig vindt. Standaard 19°C: de conventie van de DPE-methode (3CL) en de ADEME-aanbeveling. Elke graad hoger kost circa 7% meer energie. De meeste Nederlanders kiezen 20–21°C.',source:'DPE-methode 3CL, ADEME Guide Chauffage 2024, Peil'},
+awaySetpoint:{text:'<strong>Temperatuur bij afwezigheid</strong> — Standaard 8°C: vorstvrij, om bevriezing van leidingen te voorkomen. Dit is een aanname van de tool; pas het aan als je de verwarming bij afwezigheid hoger laat staan.'},
 presentDaysWinter:{text:'<strong>Aanwezigheidsdagen per seizoen</strong> — Verdeel je aanwezigheid over winter (oktober–april, 212 dagen) en zomer (mei–september, 153 dagen).<br><br>Dit is belangrijk omdat verwarming vooral in de winter speelt. Een vakantiehuis dat alleen in de zomer wordt gebruikt kost veel minder dan een winterverblijf.<br><br>🏠 Permanent: ~200 winter + ~145 zomer<br>🏡 Halftijds: ~120 winter + ~80 zomer<br>🌴 Zomervakantie: ~30 winter + ~90 zomer<br>❄️ Winterverblijf: ~90 winter + ~30 zomer'},
 woonoppervlak:{text:'<strong>Woonoppervlak (surface habitable)</strong> — De bewoonbare vloeroppervlakte van je woning in m², gemeten binnen de muren. Dit is de wettelijke <em>surface habitable</em> zoals gebruikt op de DPE: alle verwarmde leefruimtes (woon- en slaapkamers, keuken, badkamer, gang), <em>exclusief</em> muren, trappen, kelders, garages, zolders lager dan 1,80&nbsp;m en balkons/terrassen.<br><br>Dit oppervlak is de noemer van de DPE-indicatie: de energie wordt uitgedrukt in kWh per m² per jaar. Staat vaak op je koop-/huurakte of eerdere DPE.',source:'Code de la construction art. R.156-1 (surface habitable) · Méthode 3CL-DPE 2021'},
 volume:{text:'<strong>Verwarmd volume</strong> \u2014 Wordt automatisch berekend als woonoppervlak \u00D7 gemiddelde plafondhoogte. Alleen zelf aanpassen als je het werkelijke volume kent, bijvoorbeeld bij een vide, hoge nok of onverwarmde ruimtes binnen het woonoppervlak. Onverwarmde zolders, garages en kelders tellen niet mee.'},
@@ -424,9 +424,9 @@ function tog(id,show){var e=document.getElementById(id);if(e){if(show)e.classLis
 function gatherState(){
   var pr={};Object.keys(PRICE_DEFAULTS_USER).forEach(function(k){var e=document.getElementById('price_'+k);pr[k]=e?num(e.value,PRICE_DEFAULTS_USER[k]):PRICE_DEFAULTS_USER[k]});
   var ap=DEFAULT_APPLIANCES.map(function(a,i){return{key:a.key,label:a.label,scales:a.scales,on:document.getElementById('appl_on_'+i)?document.getElementById('appl_on_'+i).checked:a.on,kwh:document.getElementById('appl_kwh_'+i)?num(document.getElementById('appl_kwh_'+i).value,a.kwh):a.kwh}});
-  return{zone:v('zone','paris'),boven800m:v('boven800m','false')==='true',setpoint:num(v('setpoint'),20),volume:num(v('volume'),250),woonoppervlak:num(v('woonoppervlak'),100),ach:num(v('ach'),0.5),ventType:v('ventType','natural'),hrvEta:num(v('hrvEta'),0.75),
+  return{zone:v('zone','paris'),boven800m:v('boven800m','false')==='true',setpoint:num(v('setpoint'),19),volume:num(v('volume'),250),woonoppervlak:num(v('woonoppervlak'),100),ach:num(v('ach'),0.5),ventType:v('ventType','natural'),hrvEta:num(v('hrvEta'),0.75),
     wallA:num(v('wallA'),120),wallU:num(v('wallU'),0.5),roofA:num(v('roofA'),100),roofU:num(v('roofU'),0.25),floorA:num(v('floorA'),100),floorU:num(v('floorU'),0.35),winA:num(v('winA'),20),winU:num(v('winU'),1.6),
-    presentDaysWinter:Math.min(212,Math.max(0,num(v('presentDaysWinter'),155))),presentDaysSummer:Math.min(153,Math.max(0,num(v('presentDaysSummer'),105))),awaySetpoint:num(v('awaySetpoint'),12),
+    presentDaysWinter:Math.min(212,Math.max(0,num(v('presentDaysWinter'),155))),presentDaysSummer:Math.min(153,Math.max(0,num(v('presentDaysSummer'),105))),awaySetpoint:num(v('awaySetpoint'),8),
     mainType:v('mainType','hp'),mainScop:num(v('mainScop'),3.2),mainEta:num(v('mainEta'),0.9),
     auxType:v('auxType','none'),auxSharePreset:v('auxSharePreset','25'),auxShareCustom:num(v('auxShareCustom'),25),auxScop:num(v('auxScop'),3.2),auxEta:num(v('auxEta'),0.85),
     persons:num(v('persons'),2),showersPerPerson:num(v('showersPerPerson'),1),litersPer:num(v('litersPer'),55),
@@ -503,6 +503,7 @@ window.computeAndRender=function(){
     bd.innerHTML=rows.map(function(x){return'<div class="result-row"><span class="label">'+x.l+'</span><span class="val">'+eur(x.v)+'</span></div>'}).join('')+
       '<div class="result-row total"><span class="label">Totaal/jaar</span><span class="val">'+eur(r.totalCost)+'</span></div>';
   }
+  var gp=$('#gebruiktePrijzen');if(gp)gp.textContent='Gerekend met: '+prijsRegels(s).join('; ')+'.';
   var eb=$('#energyBalance');
   if(eb)eb.innerHTML=rw('Warmtevraag',fmt0(r.heatDemand)+' kWh')+rw('Verwarming hoofd',fmt0(r.verbruik.heatMain)+' kWh')+rw('Verwarming bij',fmt0(r.verbruik.heatAux)+' kWh')+rw('Warm water',fmt0(r.verbruik.tapwater)+' kWh')+rw('Bruto elektra',fmt0(r.verbruik.brutoElec)+' kWh')+rw('PV eigen','-'+fmt0(r.verbruik.pvEigen)+' kWh')+rw('Netto van net',fmt0(r.verbruik.nettoElec)+' kWh');
   var bars=$('#costBars');
@@ -517,11 +518,12 @@ window.computeAndRender=function(){
     gs.innerHTML='<p><strong>Transmissie:</strong> H = \u03A3(U\u00D7A) = '+fmt1(r.debug.UA)+' W/K</p>'+
       '<p><strong>Ventilatie:</strong> 0,34 \u00D7 '+s.ach+' \u00D7 '+s.volume+' = '+fmt1(r.debug.Hvent)+' W/K'+(s.ventType==='hrv'?' \u2192 na WTW: '+fmt1(r.debug.HventEff)+' W/K':'')+'</p>'+
       '<p><strong>Totaal:</strong> H = '+fmt1(r.debug.H)+' W/K</p>'+
-      '<p><strong>Zone:</strong> '+z.name+' \u00B7 '+z.hdd+' graaddagen</p>'+
+      '<p><strong>Zone:</strong> '+z.name+' \u00B7 '+fmt0(r.debug.DH19/24)+' graaddagen (basis 19 \u00B0C, DPE-methode 3CL)</p>'+
+      '<p><strong>Vloer:</strong> Ue '+r.debug.floorUe.toFixed(2).replace('.',',')+' W/m\u00B2K (3CL rekent bij vloer op terre-plein met Ue in plaats van Upb) \u00B7 <strong>Plafond:</strong> b '+String(B_ZOLDER).replace('.',',')+' (sterk geventileerde zolder)</p>'+
       '<p><strong>Aanwezigheid:</strong> '+s.presentDaysWinter+' dagen in de winter (okt\u2013apr) + '+s.presentDaysSummer+' dagen in de zomer (mei\u2013sep) = '+(s.presentDaysWinter+s.presentDaysSummer)+' dagen per jaar bewoond</p>'+
-      '<p><strong>HDD-verdeling:</strong> 85% winter / 15% zomer (Météo France klimaatnormalen)</p>'+
+      '<p><strong>Verdeling over het jaar:</strong> '+Math.round((1-DH19_ZOMER_AANDEEL)*100)+'% van de graaduren valt in oktober tot en met april, '+Math.round(DH19_ZOMER_AANDEEL*100)+'% in mei tot en met september (3CL, zone Zuid-West). Op de dagen dat je er niet bent rekent de tool met '+s.awaySetpoint+' \u00B0C.</p>'+
       '<p><strong>Warmtevraag:</strong> '+fmt0(r.heatDemand)+' kWh/j</p>'+
-      '<p style="margin-top:10px;font-size:.85em;color:var(--text-light)">Bron: Méthode 3CL-DPE 2021 · Infofrankrijk.com · Météo France</p>';
+      '<p style="margin-top:10px;font-size:.85em;color:var(--text-light)">Bron: Méthode 3CL-DPE 2021 · Peil · Infofrankrijk.com</p>';
   }
   // Store for AI and DF
   window._lastState=s; window._lastResult=r;
@@ -1328,6 +1330,7 @@ function vulAannames(){
     'Energieprijzen: '+jv(PRIJS_UITLEG),
     'Apparaten: '+jv(APPARATEN_UITLEG),
     'Isolatiewaarden: '+U_UITLEG,
+    'Warmtevraag: volgens de DPE-methode (3CL) met 19 graden binnen, de vloer met Ue (bij vloer op terre-plein, vide sanitaire of kelder) en het plafond met b '+f(B_ZOLDER)+' (sterk geventileerde zolder). Op de dagen dat je er niet bent rekent de tool met de temperatuur bij afwezigheid, standaard 8 graden (vorstvrij): dat is een aanname van de tool, je kunt hem aanpassen. Buiten Zuid-West zijn de graaduren geschaald met de graaddagen per klimaatzone. Warm water telt alleen de dagen dat je er bent.',
     'DPE-indicatie: elektriciteit telt mee met de wettelijke primaire-energiefactor '+f(dpePefElec())+' (1,9 tot en met 31 december 2026, 1,7 vanaf 1 januari 2027).'
   ];
   ul.innerHTML=items.map(function(x){return'<li>'+x+'</li>'}).join('');

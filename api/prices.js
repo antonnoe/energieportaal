@@ -5,7 +5,7 @@
 // verkoopprijzen de afgesproken standaardwaarden overschreven en bij een gewijzigde pagina stil stuk gaan.
 // De waarden hieronder moeten gelijk zijn aan PRIJS_INFO in engine/engine.js; tests/peil.test.mjs bewaakt dat.
 
-const STALE_DAYS = 120; // 4 maanden — markeer als verouderd
+const STALE_DAYS = 120; // 4 maanden, gelijk aan p.fr.energie.verouderingsdrempel_prijzen in Peil (raming) — markeer als verouderd
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');
@@ -17,11 +17,11 @@ export default async function handler(req, res) {
     // Elektriciteit: gereguleerd tarief, geldig tot de CRE het wijzigt; refDate is de ingangsdatum en telt niet voor veroudering (regulated).
     elec:      { value: 0.2001, unit: '€/kWh',   source: 'CRE TRVE Bleu optie Base 6 kVA TTC', date: 'aug 2026', refDate: '2026-08-01', regulated: true, auto: false },
     // refDate = einde van de periode waarover de prijs een gemiddelde is (zie PRIJS_INFO.periodeEinde in engine/engine.js).
-    gas:       { value: 0.146,  unit: '€/kWh',    source: 'CRE, prix repère verwarmingsprofiel, september tot en met november 2026 (aanname)', date: 'sep tot en met nov 2026', refDate: '2026-11-30', auto: false },
-    fioul:     { value: 1.83,   unit: '€/L',      source: 'SDES, gemiddelde augustus tot en met oktober 2026 (aanname)', date: 'aug tot en met okt 2026', refDate: '2026-10-31', auto: false },
-    pellet:    { value: 0.388,  unit: '€/kg',     source: 'SDES, tweede kwartaal 2026 (aanname)', date: '2e kwartaal 2026', refDate: '2026-06-30', auto: false },
+    gas:       { value: 0.16896,  unit: '€/kWh',    source: 'CRE, prix repère verwarmingsprofiel, december 2026 (aanname)', date: 'dec 2026', refDate: '2026-12-31', auto: false },
+    fioul:     { value: 1.6553,   unit: '€/L',      source: 'SDES, gemiddelde november 2026 (aanname)', date: 'nov 2026', refDate: '2026-11-30', auto: false },
+    pellet:    { value: 0.397,  unit: '€/kg',     source: 'SDES, derde kwartaal 2026 (aanname)', date: '3e kwartaal 2026', refDate: '2026-09-30', auto: false },
     wood:      { value: 85,     unit: '€/stère',  source: 'ADEME 2025, geïndexeerd tot en met september 2026 (raming, aanname)', date: 'okt 2025 tot en met sep 2026', refDate: '2026-09-30', auto: false },
-    propaan:   { value: 1.17,   unit: '€/L',      source: 'SDES, juli tot en met september 2026 (aanname)', date: 'jul tot en met sep 2026', refDate: '2026-09-30', auto: false },
+    propaan:   { value: 1.167,   unit: '€/L',      source: 'SDES, oktober 2026 (aanname)', date: 'okt 2026', refDate: '2026-10-31', auto: false },
     petroleum: { value: 2.65,   unit: '€/L',      source: 'Brico Dépôt, bus van 20 liter, opgehaald 10-11-2026 (aanname)', date: 'nov 2026', refDate: null, auto: false }
   };
 

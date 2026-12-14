@@ -24,7 +24,7 @@ const nl = (n) => String(n).replace(".", ",");
 const engineCode = lees("engine", "engine.js");
 const ctx = { Intl, Math, Number, Object, console };
 vm.createContext(ctx);
-vm.runInContext(engineCode + "\n;this.__W = { PEIL_WAARDEN_STAND, PRIJS_INFO, PRICE_DEFAULTS_USER, KWH_CONVERSION, ENERGY_UNITS, PRIJS_UITLEG, APPARATEN_UITLEG, DEFAULT_APPLIANCES, U_PRESETS, U_UITLEG, computeResults };", ctx);
+vm.runInContext(engineCode + "\n;this.__W = { PEIL_WAARDEN_STAND, PRIJS_INFO, PRICE_DEFAULTS_USER, KWH_CONVERSION, ENERGY_UNITS, PRIJS_UITLEG, APPARATEN_UITLEG, DEFAULT_APPLIANCES, U_PRESETS, U_UITLEG, computeResults, DH19_H2C, UE_TERRE_PLEIN, B_ZOLDER, BESPARING_PER_GRAAD, DH19_ZOMER_AANDEEL, ueVloer, prijsRegels };", ctx);
 const W = ctx.__W;
 const dpe = require(path.join(root, "engine", "dpe.js"));
 
@@ -232,6 +232,74 @@ const param = (id) => { const p = perId.get(id); if (!p) fout(`${id} staat niet 
   if (!(iA > 0 && iA < iD && iD < iS && iS < iV)) fout("Volgorde in het rapport moet zijn: aannames, disclaimer, stempel, voettekstalinea.");
   if (!/<script src="peil\.js">/.test(index)) fout("index.html laadt peil.js niet.");
   if (!/\.peil-stempel\{/.test(css) || !/\.peil-pijl\{/.test(css) || !/\.peil-alinea\{/.test(css)) fout("wizard.css mist de opmaak van stempel of voettekstalinea.");
+}
+
+// ---- 9. Rekengrondslagen volgens 3CL (Peil) en het referentievoorbeeld
+{
+  const peilGetal = (id, ...pad) => { let w = param(id).waarde; for (const k of pad) w = (w || {})[k]; return w; };
+  if (W.DH19_H2C !== peilGetal("p.fr.dpe.dh19_per_zone", "dh19_graaduren_per_jaar")) fout(`DH19 zone H2c: tool ${W.DH19_H2C}, Peil ${peilGetal("p.fr.dpe.dh19_per_zone", "dh19_graaduren_per_jaar")}.`);
+  if (W.UE_TERRE_PLEIN.upb !== peilGetal("p.fr.dpe.ue_plancher_terre_plein", "upb_w_m2k") || W.UE_TERRE_PLEIN.ue !== peilGetal("p.fr.dpe.ue_plancher_terre_plein", "ue_w_m2k")) fout("Ue van de vloer op terre-plein wijkt af van Peil.");
+  if (W.B_ZOLDER !== peilGetal("p.fr.dpe.b_reductiecoefficient", "zolder_sterk_geventileerd_aiu_aue_0_75_tot_1_00")) fout(`b-coëfficiënt zolder: tool ${W.B_ZOLDER}, Peil ${peilGetal("p.fr.dpe.b_reductiecoefficient", "zolder_sterk_geventileerd_aiu_aue_0_75_tot_1_00")}.`);
+  if (Math.abs(W.BESPARING_PER_GRAAD * 100 - param("p.fr.renov.besparing_per_graad").waarde) > 1e-9) fout("Besparing per graad wijkt af van Peil.");
+  const om = param("p.fr.energie.omrekenfactoren_kwh").waarde || {};
+  if (W.KWH_CONVERSION.fioul !== om.fioul_kwh_pci_per_liter) fout(`Stookolie: tool ${W.KWH_CONVERSION.fioul} kWh per liter, Peil ${om.fioul_kwh_pci_per_liter}.`);
+  if (W.KWH_CONVERSION.pellet !== om.pellets_kwh_pci_per_kg) fout("Pellets: omrekening wijkt af van Peil.");
+  if (Math.abs(W.KWH_CONVERSION.gas - 1 / om.gas_pcs_per_pci) > 1e-12) fout("Gas: omrekening PCS naar PCI wijkt af van Peil.");
+  // De standaardprijzen van stookolie (per liter) en gas (per kWh PCS) zijn precies de Peil-waarden, in de eenheid van de factuur.
+  if (W.PRIJS_INFO.fioul.waarde !== param("p.fr.energie.prijs_fioul").waarde || W.ENERGY_UNITS.fioul !== "€/L") fout("Stookolie moet per liter zijn en gelijk aan Peil.");
+  if (W.PRIJS_INFO.gas.waarde !== param("p.fr.energie.prijs_gas_prix_repere").waarde || W.ENERGY_UNITS.gas !== "€/kWh") fout("Gas moet per kWh zijn en gelijk aan Peil.");
+  if (!/november 2026/.test(W.PRIJS_INFO.fioul.periode)) fout("De periode van de stookolieprijs moet november 2026 zijn.");
+  // Waarden uit het waardenblok mogen niet los in de rekenfunctie staan
+  const rekenfunctie = engineCode.slice(engineCode.indexOf("function computeResults"));
+  if (/\b49648\b|\b0\.07\b|\*\s*0\.95\b/.test(rekenfunctie)) fout("computeResults bevat een los getal dat uit Peil moet komen (b 0,95, 49648 of 0,07).");
+}
+// Het referentievoorbeeld: Zuid-West, longère van vóór 1948, 120 m2, stookolie, geen renovaties.
+// Permanent 3.200 tot 5.300 liter (doel 4.100 tot 4.400), halftijds 2.300 tot 3.300 liter. Een keer met de echte engine, een keer met een mutatie.
+function referentie(code) {
+  const f = [];
+  const c = { Intl, Math, Number, Object, console };
+  vm.createContext(c);
+  vm.runInContext(code + "\n;this.__R = { computeResults, PRICE_DEFAULTS_USER, DEFAULT_APPLIANCES, KWH_CONVERSION, prijsRegels };", c);
+  const R = c.__R;
+  const a = {}; vm.createContext(a); vm.runInContext(lees("engine", "archetypes.js"), a);
+  const rij = {};
+  for (const usage of ["permanent", "halftijds"]) {
+    const { fields } = a.applyArchetype({ zone: "ouest", houseType: "longere", period: "pre1948", m2: 120, heating: "fioul", usage, renovations: [] });
+    const st = { ...fields, userPrices: { ...R.PRICE_DEFAULTS_USER }, appls: R.DEFAULT_APPLIANCES, evKmWeek: 0, evKwh100: 18, evLoss: 10, poolHas: false, acOn: false, pvKwp: 0, pvSelfUse: 0, pvExportMode: "nvt", auxSharePreset: "0" };
+    const r = R.computeResults(st);
+    rij[usage] = { liter: r.debug.mainInput / R.KWH_CONVERSION.fioul, euro: r.totalCost, st, r };
+  }
+  const p = rij.permanent, h = rij.halftijds;
+  if (!(p.liter >= 3200 && p.liter <= 5300)) f.push(`Referentie permanent: ${Math.round(p.liter)} liter, verwacht 3.200 tot 5.300.`);
+  if (!(p.liter >= 4100 && p.liter <= 4400)) f.push(`Referentie permanent: ${Math.round(p.liter)} liter, doel 4.100 tot 4.400.`);
+  if (!(h.liter >= 2300 && h.liter <= 3300)) f.push(`Referentie halftijds: ${Math.round(h.liter)} liter, verwacht 2.300 tot 3.300.`);
+  if (!(h.liter < p.liter)) f.push("Halftijds moet minder verbruiken dan permanent.");
+  if (p.st.setpoint !== 19 || p.st.awaySetpoint !== 8) f.push(`Standaard binnen ${p.st.setpoint} en afwezig ${p.st.awaySetpoint} graden, verwacht 19 en 8.`);
+  if (Math.abs(p.r.debug.floorUe - 0.5) > 1e-9) f.push(`Vloer Ue ${p.r.debug.floorUe}, verwacht 0,50 bij Upb 2,0.`);
+  if (p.st.roofA !== 120) f.push(`Plafondoppervlak ${p.st.roofA}, verwacht de footprint van 120 m2 (geen factor 1,1).`);
+  if (Math.abs(p.r.debug.UA - (p.st.wallA * p.st.wallU + 120 * 2.5 * 0.95 + 120 * 0.5 + p.st.winA * p.st.winU)) > 1e-6) f.push("UA volgt niet uit muur, plafond met b, vloer met Ue en ramen.");
+  // warm water naar het aantal aanwezige dagen
+  const dagen = (x) => x.st.presentDaysWinter + x.st.presentDaysSummer;
+  if (Math.abs(h.r.verbruik.tapwater / p.r.verbruik.tapwater - dagen(h) / dagen(p)) > 1e-9) f.push("Warm water volgt niet het aantal aanwezige dagen.");
+  const regels = R.prijsRegels(p.st).join(" | ");
+  if (!/stookolie € 1,66 per liter, gemiddelde november 2026/.test(regels)) f.push(`Prijsregel bij de uitkomst: "${regels}".`);
+  if (!/elektriciteit € 0,200 per kWh/.test(regels)) f.push(`Prijsregel mist de elektriciteitsprijs: "${regels}".`);
+  const eigen = R.prijsRegels({ ...p.st, userPrices: { ...p.st.userPrices, fioul: 1.9 } }).join(" | ");
+  if (!/stookolie € 1,90 per liter, eigen prijs/.test(eigen)) f.push(`Een eigen prijs moet als eigen prijs getoond worden: "${eigen}".`);
+  // De eigen prijs werkt door in het bedrag
+  const duur = R.computeResults({ ...p.st, userPrices: { ...p.st.userPrices, fioul: 1.9 } });
+  if (!(duur.totalCost > p.euro)) f.push("Een hogere eigen stookolieprijs moet de uitkomst verhogen.");
+  return { f, rij };
+}
+{
+  const { f, rij } = referentie(engineCode);
+  f.forEach(fout);
+  // Mutatieproef: verander één waarde (DH19 of Ue), dan moet het referentievoorbeeld falen.
+  for (const [van, naar] of [["const DH19_H2C = 49648;", "const DH19_H2C = 60000;"], ["const UE_TERRE_PLEIN = { upb: 2.0, ue: 0.5 };", "const UE_TERRE_PLEIN = { upb: 2.0, ue: 2.0 };"], ["const B_ZOLDER = 0.95;", "const B_ZOLDER = 1.4;"]]) {
+    if (!engineCode.includes(van)) { fout(`Mutatieproef: "${van}" staat niet in engine.js.`); continue; }
+    if (referentie(engineCode.replace(van, naar)).f.length === 0) fout(`Mutatieproef: na "${naar}" blijft het referentievoorbeeld groen; de test bewaakt deze waarde niet.`);
+  }
+  if (process.env.REFERENTIE_TOON) console.log(JSON.stringify(Object.fromEntries(Object.entries(rij).map(([k, v]) => [k, { liter: Math.round(v.liter), euro: Math.round(v.euro) }]))));
 }
 
 if (fouten.length) {

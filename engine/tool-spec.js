@@ -31,7 +31,7 @@ const TOOL_SPEC = {
       label:    'Binnen temperatuur',
       unit:     '°C',
       type:     'number',
-      default:  20,
+      default:  19,
       min:      10,
       max:      30,
       validate: (v) => (v >= 10 && v <= 30) || 'Setpoint moet tussen 10 en 30 °C liggen.'
@@ -101,7 +101,7 @@ const TOOL_SPEC = {
       label:    'Afwezig-setpoint',
       unit:     '°C',
       type:     'number',
-      default:  12,
+      default:  8,
       min:      5,
       max:      20,
       validate: (v) => (v >= 5 && v <= 20) || 'Afwezig-setpoint moet tussen 5 en 20 °C liggen.'
@@ -560,7 +560,7 @@ const TOOL_SPEC = {
       label:    'Gasprijs',
       unit:     '€/kWh',
       type:     'number',
-      default:  0.146,
+      default:  0.16896,
       min:      0,
       max:      5,
       validate: (v) => (v >= 0 && v <= 5) || 'Gasprijs moet tussen 0 en 5 €/kWh liggen.'
@@ -570,7 +570,7 @@ const TOOL_SPEC = {
       label:    'Fioulprijs',
       unit:     '€/L',
       type:     'number',
-      default:  1.83,
+      default:  1.6553,
       min:      0,
       max:      5,
       validate: (v) => (v >= 0 && v <= 5) || 'Fioulprijs moet tussen 0 en 5 €/L liggen.'
@@ -580,7 +580,7 @@ const TOOL_SPEC = {
       label:    'Houtpellets prijs',
       unit:     '€/kg',
       type:     'number',
-      default:  0.388,
+      default:  0.397,
       min:      0,
       max:      5,
       validate: (v) => (v >= 0 && v <= 5) || 'Pelletprijs moet tussen 0 en 5 €/kg liggen.'
@@ -600,7 +600,7 @@ const TOOL_SPEC = {
       label:    'Propaanprijs',
       unit:     '€/L',
       type:     'number',
-      default:  1.17,
+      default:  1.167,
       min:      0,
       max:      10,
       validate: (v) => (v >= 0 && v <= 10) || 'Propaanprijs moet tussen 0 en 10 €/L liggen.'

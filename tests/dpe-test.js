@@ -3,7 +3,7 @@
 // Draaien:  node tests/dpe-test.js
 //
 // Test 1: drie DPE-cases (ongeïsoleerd/stookolie → F/G, top/WP → A/B, midden/gas → C/D/E)
-// Test 2: regressie — computeResults (engine.js) blijft ongewijzigd (referentiehuis H = 371,9 W/K)
+// Test 2: regressie van computeResults (engine.js): referentiehuis H = 278,9 W/K (14-12-2026: vloer met Ue 0,50 in plaats van Upb 2,0, plafond met b 0,95; was 371,9)
 
 'use strict';
 var fs = require('fs');
@@ -106,7 +106,7 @@ var ref = {
 
 var rr = eng.computeResults(ref);
 var H = rr.debug.H;
-var Htarget = 371.9;
+var Htarget = 278.9;
 var okH = Math.abs(H - Htarget) < 0.05;
 if (!okH) failures++;
 console.log((okH ? GREEN + 'PASS' : RED + 'FAIL') + RST +

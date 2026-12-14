@@ -37,7 +37,7 @@ const huis = (o = {}) => Object.assign({
 // 1. Gas: verbruik in kWh PCI, prijs per gefactureerde kWh PCS (factor 1,11, 3CL par. 13.2.1.4)
 {
   const r = W.computeResults(huis());
-  const verwacht = r.verbruik.heatMain * 0.146 * 1.11;
+  const verwacht = r.verbruik.heatMain * W.PRIJS_INFO.gas.waarde * 1.11;
   ok(bijna(r.costs.verwarming, verwacht, 0.01), `1 gas: verwarming ${r.costs.verwarming.toFixed(2)}, verwacht ${verwacht.toFixed(2)} (PCI-verbruik x PCS-prijs x 1,11)`);
 }
 // 2. Terugleververgoeding: 3 kWp, zone Centraal, 60 procent eigen verbruik: 1.440 kWh x 0,011 = 15,84 euro (arrêté du 1er juin 2026)
@@ -51,8 +51,8 @@ const huis = (o = {}) => Object.assign({
 // 3. Standaardprijzen (keuring 26-10-2026, all_p.json)
 {
   const P = W.PRIJS_INFO, K = W.KWH_CONVERSION;
-  ok(P.gas.waarde === 0.146 && P.fioul.waarde === 1.83, "3 gas 0,146 en fioul 1,83");
-  ok(bijna(P.pellet.waarde / K.pellet, 0.0843, 0.0005), `3 pellets per kWh PCI ${(P.pellet.waarde / K.pellet).toFixed(4)}, verwacht 0,0843`);
+  ok(P.gas.waarde === 0.16896 && P.fioul.waarde === 1.6553, "3 gas 0,16896 (prix repère december 2026) en fioul 1,6553 (SDES november 2026)");
+  ok(bijna(P.pellet.waarde / K.pellet, 0.0863, 0.0005), `3 pellets per kWh PCI ${(P.pellet.waarde / K.pellet).toFixed(4)}, verwacht 0,0863`);
   ok(bijna(P.wood.waarde / K.wood, 0.047, 0.0005), `3 hout per kWh PCI ${(P.wood.waarde / K.wood).toFixed(4)}, verwacht 0,047`);
   for (const k of ["gas", "fioul", "pellet", "wood", "propaan"]) ok(P[k].periode && P[k].periodeEinde && /\d{4}/.test(P[k].bron), `3 ${k}: periode en bron ontbreken`);
 }
@@ -122,14 +122,14 @@ const huis = (o = {}) => Object.assign({
 // 13 en NIEUW d. Verouderingscontrole: einde periode als refDate, stroomtarief nooit verouderd, waarschuwing getoond
 {
   const echteDate = Date, echteFetch = globalThis.fetch;
-  class NepDate extends echteDate { constructor(...a) { super(...(a.length ? a : ["2026-12-15T12:00:00Z"])); } static now() { return new echteDate("2026-12-15T12:00:00Z").getTime(); } }
+  class NepDate extends echteDate { constructor(...a) { super(...(a.length ? a : ["2027-02-15T12:00:00Z"])); } static now() { return new echteDate("2027-02-15T12:00:00Z").getTime(); } }
   globalThis.Date = NepDate; globalThis.fetch = async () => { throw new Error("geen netwerk"); };
   let data = null;
   const { default: handler } = await import(path.join(root, "api", "prices.js"));
   await handler({}, { setHeader() {}, status() { return { json(d) { data = d; } }; } });
   globalThis.Date = echteDate; globalThis.fetch = echteFetch;
   ok(data && data.elec.stale === false, "NIEUW d het gereguleerde stroomtarief mag niet als verouderd gelden");
-  ok(data && data.pellet.refDate === "2026-06-30" && data.pellet.stale === true && data.gas.stale === false, "13 pellets (tot 30-06-2026) moeten op 15-12-2026 verouderd zijn, gas niet");
+  ok(data && data.pellet.refDate === "2026-09-30" && data.pellet.stale === true && data.gas.stale === false && data.fioul.stale === false, "13 pellets (tot 30-09-2026) moeten op 15-02-2027 verouderd zijn (120 dagen), gas en stookolie niet");
   ok(data && /houtpellets/.test(data.staleWarning || ""), "13 de waarschuwing noemt de verouderde prijs niet");
   ok(/priceUpdateInfo'\);\s*if\(info&&data&&data\.staleWarning\)/.test(app), "13 app.js toont de waarschuwing niet");
 }
@@ -138,7 +138,7 @@ const huis = (o = {}) => Object.assign({
   ok(W.HEAT_MAIN_DEF.some((h) => h.key === "propaan" && h.priceKey === "propaan"), "14 propaan ontbreekt als verwarmingskeuze");
   ok(bijna(W.KWH_CONVERSION.propaan, 6.5178, 1e-4), "14 omrekening propaan per liter");
   const r = W.computeResults(huis({ mainType: "propaan", dhwType: "elec" }));
-  ok(r.costs.verwarming > 0 && bijna(r.costs.verwarming, r.verbruik.heatMain * 1.17 / 6.5178, 0.01), "14 propaankosten");
+  ok(r.costs.verwarming > 0 && bijna(r.costs.verwarming, r.verbruik.heatMain * W.PRIJS_INFO.propaan.waarde / 6.5178, 0.01), "14 propaankosten");
   ok(dpe.computeDPE(huis({ mainType: "propaan", dhwType: "elec" })).details.heatCarrier === "propaan", "14 DPE herkent propaan");
 }
 // 15. Standaardwaarden: enkel glas 4,9, vloer vóór 1975 2,0
