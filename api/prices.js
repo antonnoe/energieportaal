@@ -28,17 +28,45 @@ export function periodeTekst(van, tot) {
   return MAAND[a[2] - 1] + ' ' + a[1] + ' tot en met ' + MAAND[b[2] - 1] + ' ' + b[1];
 }
 
-// Leest een prijs uit de uitgave. Null als de zin niet eenduidig is of de prijs onwaarschijnlijk ver van de vorige ligt:
-// dan houdt de tool zijn standaardwaarde.
+// Hoe ver een prijs van de laatste goede prijs mag liggen: [laagste, hoogste] verhouding, binnen drie maanden en daarna.
+// Dat zijn de grootste sprongen die ooit zijn voorgekomen, naar buiten afgerond op 0,05 (nagerekend op 17-12-2026):
+// SDES DiDo prix ménages, stookolie en propaan sinds 1983 (527 maanden), pellets sinds 2007; CRE prix repère gas sinds 2023
+// (profiel verwarming, 43 maanden) en CRE tarif bleu sinds 2012.
+// Stookolie: hooguit x1,60 in drie maanden (december 2021 tot maart 2022) en x1,93 in een jaar. Een grotere sprong is eerder een
+// fout in eenheid of komma dan een prijs; is hij echt, dan hoort de standaardwaarde met de hand te worden bijgewerkt.
+export const PRIJSGRENS = {
+  elec:    { kwartaal: [0.75, 1.30], jaar: [0.75, 1.30] },
+  gas:     { kwartaal: [0.75, 1.35], jaar: [0.70, 1.70] },
+  fioul:   { kwartaal: [0.60, 1.65], jaar: [0.45, 1.95] },
+  pellet:  { kwartaal: [0.80, 1.45], jaar: [0.70, 2.05] },
+  propaan: { kwartaal: [0.75, 1.35], jaar: [0.70, 1.35] }
+};
+const DATUM = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const maandNr = (d) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7));
+
+export function binnenGrens(k, prijs, vorige) {
+  const maanden = vorige.refDate && prijs.refDate ? maandNr(prijs.refDate) - maandNr(vorige.refDate) : 0;
+  const [laag, hoog] = PRIJSGRENS[k][maanden <= 3 ? 'kwartaal' : 'jaar'];
+  const x = prijs.value / vorige.value;
+  return maanden >= 0 && x >= laag && x <= hoog;
+}
+
+// De laatste goede Peil-prijs. Alleen in het geheugen van deze functie: na een koude start gelden de standaardwaarden in de code.
+const laatsteGoede = {};
+
+// Leest een prijs uit de uitgave. Null als de zin, de eenheid of de periode niet klopt of de prijs buiten PRIJSGRENS valt.
+// vorige: { value, refDate }, de laatste goede prijs.
 export function peilPrijs(uitgave, k, vorige) {
   const s = PEIL_PRIJZEN[k];
   const p = uitgave && Array.isArray(uitgave.parameters) ? uitgave.parameters.find((x) => x && x.id === s.id) : null;
   const m = p && /^(\d+(?:,\d+)?) euro (.*)/s.exec(p.waarde_weergave || '');
-  if (!m || !m[2].startsWith(s.begin) || !/^\d{4}-\d{2}-\d{2}$/.test(p.verificatiedatum || '')) return null;
+  if (!m || !m[2].startsWith(s.begin) || !DATUM.test(p.verificatiedatum || '') || !DATUM.test(p.geldig_van || '') || (p.geldig_tot && !DATUM.test(p.geldig_tot))) return null;
+  if (p.status === 'raming' || !(p.eenheid || '').startsWith('EUR ' + s.begin.replace(/ (PCS |PCI )?TTC$/, ''))) return null;
   const waarde = Number(m[1].replace(',', '.'));
   const tool = Number((waarde * s.omrekening).toFixed(s.decimalen));
-  if (!(tool > vorige / 3 && tool < vorige * 3)) return null;
-  return { value: tool, periode: periodeTekst(p.geldig_van, p.geldig_tot), periodeEinde: p.geldig_tot || null, bron: p.bron_naam || null, peil: { id: p.id, waarde: waarde, datum: p.verificatiedatum } };
+  const refDate = p.geldig_tot || p.geldig_van;
+  if (!binnenGrens(k, { value: tool, refDate }, vorige)) return null;
+  return { value: tool, periode: periodeTekst(p.geldig_van, p.geldig_tot), refDate, bron: p.bron_naam || null, peil: { id: p.id, waarde: waarde, datum: p.verificatiedatum } };
 }
 
 const STALE_DAYS = 120; // 4 maanden, gelijk aan p.fr.energie.verouderingsdrempel_prijzen in Peil (raming) — markeer als verouderd
@@ -62,6 +90,8 @@ export default async function handler(req, res) {
     petroleum: { value: 2.65,   unit: '€/L',      source: 'Brico Dépôt, bus van 20 liter, opgehaald 10-11-2026 (aanname)', date: 'nov 2026', refDate: null, auto: false }
   };
 
+  const standaard = Object.fromEntries(Object.keys(PEIL_PRIJZEN).map((k) => [k, { value: prices[k].value, refDate: prices[k].refDate }]));
+
   // === ELEKTRICITEIT: live van CRE CSV ===
   try {
     const csvResp = await fetch('https://www.cre.fr/fileadmin/Documents/Open_data/Marches_de_detail/Option_Base.csv');
@@ -77,7 +107,7 @@ export default async function handler(req, res) {
           break;
         }
       }
-      if (latestElec && latestElec > 0.05 && latestElec < 0.50) {
+      if (latestElec && latestDate && binnenGrens('elec', { value: latestElec, refDate: latestDate.split('/').reverse().join('-') }, standaard.elec)) {
         const parts = latestDate ? latestDate.split('/') : [];
         const maanden = ['', 'jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
         const dateLabel = parts.length === 3 ? maanden[parseInt(parts[1])] + ' ' + parts[2] : latestDate;
@@ -88,17 +118,19 @@ export default async function handler(req, res) {
   } catch (e) { /* fallback: waarde uit Peil */ }
 
   // === ACTUELE PRIJZEN UIT PEIL ===
+  let uitgave = null;
   try {
     const r = await fetch(PEIL_URL, { signal: AbortSignal.timeout(6000) });
-    const uitgave = r.ok ? await r.json() : null;
-    for (const k of Object.keys(PEIL_PRIJZEN)) {
-      const n = peilPrijs(uitgave, k, prices[k].value);
-      if (!n) continue;
-      prices[k].peil = n.peil;
-      if (k === 'elec') { if (!prices.elec.auto) Object.assign(prices.elec, { value: n.value, periode: n.periode }); continue; }
-      Object.assign(prices[k], { value: n.value, source: (n.bron || 'Peil') + ' (aanname)', date: n.periode, refDate: n.periodeEinde || prices[k].refDate, periode: n.periode, bron: n.bron });
-    }
-  } catch (e) { /* Peil onbereikbaar: de standaardwaarden blijven gelden */ }
+    if (r.ok) uitgave = await r.json();
+  } catch (e) { /* Peil onbereikbaar: de laatste goede prijs, anders de standaardwaarde */ }
+  for (const k of Object.keys(PEIL_PRIJZEN)) {
+    const n = peilPrijs(uitgave, k, laatsteGoede[k] || standaard[k]) || laatsteGoede[k];
+    if (!n) continue;
+    laatsteGoede[k] = n;
+    prices[k].peil = n.peil;
+    if (k === 'elec') { if (!prices.elec.auto) Object.assign(prices.elec, { value: n.value, periode: n.periode }); continue; }
+    Object.assign(prices[k], { value: n.value, source: (n.bron || 'Peil') + ' (aanname)', date: n.periode, refDate: n.refDate, periode: n.periode, bron: n.bron });
+  }
 
   // === STALENESS CHECK ===
   // Een marktprijs is verouderd als het einde van de periode waarover hij gemiddeld is meer dan STALE_DAYS dagen terug ligt.
