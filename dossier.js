@@ -20,11 +20,25 @@ function dfDragers(s) {
   return uit;
 }
 
+// Wat een euro verschil in de Peil-prijs per jaar uitmaakt, dus het jaarverbruik in de eenheid van Peil. Gemeten door de
+// rekenmotor met een hogere en een lagere prijs te laten rekenen; niet precies evenredig, dan geen getal.
+function dfPerJaar(s, k, prijs, peilWaarde) {
+  function totaal(f) {
+    var u = Object.assign({}, s.userPrices); u[k] = prijs * f;
+    return computeResults(Object.assign({}, s, { userPrices: u })).totalCost;
+  }
+  var midden = totaal(1), op = totaal(1.2) - midden, neer = midden - totaal(0.8);
+  if (!(op > 0) || Math.abs(op - neer) > 0.01) return null;
+  return Math.round(op / (0.2 * peilWaarde) * 100) / 100;
+}
+
 // De Peil-waarden (id, waarde, datum) waarmee echt is gerekend. Een prijs die de gebruiker zelf invulde is geen Peil-waarde
 // en gaat niet mee. De waarde is die uit het register (pellets en propaan daar per kWh, in de tool per kg of liter).
 // Alleen vastgestelde enkelvoudige waarden: rekentabellen en ramingen gaan niet mee.
-function dfPeil(s, dpe, kopie) {
+// live: de actuele Peil-prijzen uit /api/prices, per energiedrager { tool, peil: { id, waarde, datum } }.
+function dfPeil(s, dpe, kopie, live) {
   if (!kopie || !Array.isArray(kopie.parameters)) return null;
+  live = live || {};
   var waarden = [];
   function voeg(id) {
     var p = kopie.parameters.find(function (x) { return x.id === id; });
@@ -32,8 +46,11 @@ function dfPeil(s, dpe, kopie) {
     return p;
   }
   dfDragers(s).forEach(function (k) {
-    var gebruikt = s.userPrices ? s.userPrices[k] : null;
-    if (typeof gebruikt === 'number' && Math.abs(gebruikt - PRIJS_INFO[k].waarde) < 1e-9) voeg(PRIJS_INFO[k].peilId);
+    var gebruikt = s.userPrices ? s.userPrices[k] : null, l = live[k], n = waarden.length;
+    if (typeof gebruikt !== 'number') return;
+    if (l && Math.abs(gebruikt - l.tool) < 1e-9) waarden.push({ id: l.peil.id, waarde: l.peil.waarde, datum: l.peil.datum });
+    else if (!l && Math.abs(gebruikt - PRIJS_INFO[k].waarde) < 1e-9) voeg(PRIJS_INFO[k].peilId);
+    if (waarden.length > n) { var j = dfPerJaar(s, k, gebruikt, waarden[n].waarde); if (j) waarden[n].per_jaar = j; }
   });
   if (s.pvKwp > 0 && s.pvExportMode === 'vente') voeg('p.fr.elec.tarief_teruglevering_surplus');
   var f = kopie.parameters.find(function (x) { return x.id === 'p.fr.dpe.primaire_energiefactor_elektriciteit'; });
@@ -41,9 +58,9 @@ function dfPeil(s, dpe, kopie) {
   return { stand: kopie.stand, waarden: waarden };
 }
 
-function dfVerzoek(rapport, s, dpe, kopie, nu) {
+function dfVerzoek(rapport, s, dpe, kopie, nu, live) {
   var metadata = { bron: 'EnergiePortaal', terug_url: DF_TERUG_URL };
-  var peil = dfPeil(s, dpe, kopie);
+  var peil = dfPeil(s, dpe, kopie, live);
   if (peil) metadata.peil = peil;
   return { titel: rapport.titel, inhoud: rapport.inhoud, sourceGeneratedAt: nu.toISOString(), promptPath: 'wonen.energieportaal', metadata: metadata };
 }
@@ -81,7 +98,7 @@ window.saveToDF = async function () {
   try {
     var kopie = null;
     try { var k = await fetch('/peil/waarden.json'); if (k.ok) kopie = await k.json(); } catch (e) { /* dan zonder Peil-waarden */ }
-    var adres = await dfVerstuur(dfVerzoek(rapport, s, dpe, kopie, new Date()), function (u, o) { return fetch(u, o); });
+    var adres = await dfVerstuur(dfVerzoek(rapport, s, dpe, kopie, new Date(), window._peilPrijzen), function (u, o) { return fetch(u, o); });
     vak.className = 'df-melding';
     vak.innerHTML = '<p><strong>Je rapport staat klaar.</strong> Open je dossier om het te bewaren. Dat kan tot 24 uur na nu.</p><div class="df-knoppen"><a class="btn-primary" target="_blank" rel="noopener">Open mijn dossier</a></div>';
     vak.querySelector('a').href = adres;

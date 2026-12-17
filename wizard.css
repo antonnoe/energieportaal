@@ -329,8 +329,9 @@ html.ep-embed .slide{position:static;inset:auto;overflow:visible}
     .peil-stempel__t1{font-size:14px}
 }
 
-/* Melding na "Opslaan in DossierFrankrijk" */
-.df-melding{margin-top:14px;padding:14px 16px;border-radius:8px;background:#fff;border:1px solid var(--primary-mid);text-align:left;font-size:.95em;line-height:1.6}
+/* Melding na "Opslaan in DossierFrankrijk": leesbaar (17 px) en goed aan te tikken (48 px) */
+#dfSaveBtn{font-size:17px;min-height:48px}
+.df-melding{margin-top:14px;padding:14px 16px;border-radius:8px;background:#fff;border:1px solid var(--primary-mid);text-align:left;font-size:17px;line-height:1.6}
 .df-melding-fout{background:#fffbea;border-color:#ecd98a}
 .df-knoppen{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.df-knoppen .btn-primary,.df-knoppen .btn-secondary{min-height:44px;padding:10px 20px;font-size:.95em;text-decoration:none}
+.df-knoppen .btn-primary,.df-knoppen .btn-secondary{min-height:48px;padding:10px 20px;font-size:17px;text-decoration:none}

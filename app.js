@@ -397,10 +397,11 @@ function buildPriceInputs(){
 }
 
 function fetchLivePrices(){
-  // Alleen de elektriciteitsprijs wordt live van CRE opgehaald; lukt dat niet, dan blijven de standaardwaarden uit Peil staan.
+  // Elektriciteit komt live van CRE, de andere prijzen uit de actuele uitgave van Peil; lukt dat niet, dan blijven de standaardwaarden staan.
   fetch('/api/prices').then(function(r){return r.json()}).then(function(data){
     var info=document.getElementById('priceUpdateInfo');
     if(info&&data&&data.staleWarning)info.textContent=data.staleWarning;
+    neemPeilPrijzen(data);
     var p=data&&data.elec;
     if(!p||!p.auto||!p.value)return;
     var inp=document.getElementById('price_elec');
@@ -410,6 +411,28 @@ function fetchLivePrices(){
   }).catch(function(){
     // Stil falen: de standaardwaarden blijven staan
   });
+}
+
+// Zet de actuele Peil-prijzen als standaard. Een prijs die de gebruiker al aanpaste, blijft staan.
+function neemPeilPrijzen(data){
+  var nieuw=false;window._peilPrijzen={};
+  Object.keys(PRIJS_INFO).forEach(function(k){
+    var p=data&&data[k];if(!p||!p.peil||!(p.value>0))return;
+    // Stroom komt van CRE: alleen een Peil-waarde als Peil hetzelfde tarief heeft
+    if(k==='elec'){if(p.value===p.peil.waarde)window._peilPrijzen[k]={tool:p.value,peil:p.peil};return}
+    window._peilPrijzen[k]={tool:p.value,peil:p.peil};
+    if(p.value===PRIJS_INFO[k].waarde)return;
+    var inp=document.getElementById('price_'+k),src=document.getElementById('price_src_'+k),i=PRIJS_INFO[k];
+    if(inp&&Number(inp.value)===PRICE_DEFAULTS_USER[k])inp.value=p.value;
+    PRICE_DEFAULTS_USER[k]=p.value;i.waarde=p.value;
+    if(p.periode){i.periode=p.periode;i.periodeEinde=p.refDate;i.bron=(p.bron||'Peil')+', '+p.periode}
+    if(src)src.textContent=prijsBronTekst(k);
+    nieuw=true;
+  });
+  if(!nieuw)return;
+  var pu=$('#priceUitleg');if(pu)pu.textContent='Dit zijn standaardprijzen: pas ze aan naar je factuur (stookolie per liter, gas per kWh, zoals op de factuur). Bij elke prijs staan de bron en de periode. Een abonnement rekent de tool niet mee: dat komt er los bij.';
+  vulPrijsBronnen();
+  if(window._lastResult)window.liveRecalc();
 }
 
 /* ═══ TOGGLES ═══ */
@@ -909,7 +932,7 @@ window.dfRapport=function(s,r){
   var kwhM22=dpeC2?dpeC2.perM2.ep:((r.verbruik.heatMain||0)+(r.verbruik.heatAux||0)+(r.verbruik.tapwater||0)+(r.verbruik.koelingEl||0))/Math.max(1,s.floorA||100);
   var dpe2=dpeC2?{letter:dpeC2.classe,index:dpeC2.details.classeIndex}:getDPE(kwhM22);
 
-  var titel='EnergiePortaal rapport \u2014 '+eur(r.totalCost)+'/jaar';
+  var titel='EnergiePortaal rapport: '+eur(r.totalCost)+' per jaar';
 
   // Markdown formaat (DF rendert via ReactMarkdown + remarkGfm)
   var nl='\n';

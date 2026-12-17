@@ -14,7 +14,12 @@ vm.createContext(ctx);
 vm.runInContext(lees("engine/engine.js") + "\n" + lees("dossier.js") + "\n;this.__D = { dfPeil, dfVerzoek, dfVerstuur, dfTekst, PRIJS_INFO, DF_ADRES, DF_TERUG_URL };", ctx);
 const D = ctx.__D;
 const prijzen = (o = {}) => Object.assign(Object.fromEntries(Object.entries(D.PRIJS_INFO).map(([k, v]) => [k, v.waarde])), o);
-const huis = (o = {}) => Object.assign({ mainType: "fioul", auxType: "none", dhwType: "elec", pvKwp: 0, pvExportMode: "nvt", poolHas: false, userPrices: prijzen() }, o);
+const huis = (o = {}) => Object.assign({
+  zone: "centre", setpoint: 19, awaySetpoint: 8, volume: 250, woonoppervlak: 100, ach: 0.5, ventType: "natural", hrvEta: 0.75, wallA: 120, wallU: 0.5, roofA: 100, roofU: 0.25,
+  floorA: 100, floorU: 0.35, winA: 20, winU: 1.6, presentDaysWinter: 200, presentDaysSummer: 145, mainScop: 3.2, mainEta: 0.85, auxSharePreset: "25", auxShareCustom: 25, auxScop: 3.2, auxEta: 0.85,
+  persons: 2, showersPerPerson: 1, litersPer: 56, dhwScop: 2.5, dhwEta: 0.9, pvSelfUse: 60, pvExportTariff: 0.011, acOn: false, seer: 4, appls: [], evKmWeek: 0, evKwh100: 18, evLoss: 10,
+  poolVol: 30, poolTargetT: 27, poolSeason: 5, poolHeatType: "none", poolHpScop: 4, poolPumpW: 450, poolPumpH: 8, poolCover: "true", poolWind: 1,
+  mainType: "fioul", auxType: "none", dhwType: "elec", pvKwp: 0, pvExportMode: "nvt", poolHas: false, userPrices: prijzen() }, o);
 const ids = (p) => JSON.parse(JSON.stringify(p.waarden.map((w) => w.id)));
 const FIOUL = "p.fr.energie.prijs_fioul", ELEC = "p.fr.energie.prijs_elektriciteit_trve";
 
@@ -22,7 +27,9 @@ test("stookolie en stroom gaan mee met id, waarde en datum uit Peil", () => {
   const p = D.dfPeil(huis(), null, kopie);
   assert.deepEqual(ids(p), [ELEC, FIOUL]);
   const reg = kopie.parameters.find((x) => x.id === FIOUL);
-  assert.deepEqual({ ...p.waarden[1] }, { id: FIOUL, waarde: reg.waarde, datum: reg.verificatiedatum });
+  const { per_jaar, ...rest } = p.waarden[1];
+  assert.deepEqual(rest, { id: FIOUL, waarde: reg.waarde, datum: reg.verificatiedatum });
+  assert.ok(per_jaar > 100 && per_jaar < 5000, `liter per jaar ${per_jaar}`);
   assert.equal(p.stand, kopie.stand);
 });
 test("een zelf ingevulde prijs gaat niet als Peil-waarde mee", () => {
