@@ -899,9 +899,8 @@ function buildFallbackExplanation(s,r){
 }
 
 /* ═══ DOSSIERFRANRKIJK SAVE ═══ */
-window.saveToDF=function(){
-  var s=window._lastState, r=window._lastResult;
-  if(!s||!r){alert('Bereken eerst het resultaat.');return}
+// De tekst van het rapport. Versturen, Peil-waarden en meldingen: dossier.js.
+function dfRapport(s,r){
   var zn={med:'Middellandse Zee',ouest:'Zuid-West',paris:'Noord/Parijs',centre:'Centraal',est:'Oost',mont:'Bergen'};
   var ht={hp:'Warmtepomp',elec:'Elektrisch',gas:'Gasketel',propaan:'Propaanketel',fioul:'Stookolie',pellet:'Pelletketel',wood:'Houtkachel'};
 
@@ -931,6 +930,15 @@ window.saveToDF=function(){
   if(Math.abs(r.costs.zwembad)>1) inhoud+='| Zwembad | '+eur(r.costs.zwembad)+' |'+nl;
   if(Math.abs(r.costs.pvWaarde)>1) inhoud+='| PV besparing | '+eur(r.costs.pvWaarde)+' |'+nl;
   inhoud+='| **Totaal/jaar** | **'+eur(r.totalCost)+'** |'+nl+nl+
+    '## Gebruikte prijzen'+nl+nl+
+    prijsRegels(s).map(function(x){return'- '+x.charAt(0).toUpperCase()+x.slice(1)}).join(nl)+nl+nl+
+    '## Je invoer'+nl+nl+
+    '| | |'+nl+'|---|---|'+nl+
+    '| Woonoppervlak | '+s.woonoppervlak+' m\u00B2 |'+nl+
+    '| Binnentemperatuur | '+s.setpoint+' \u00B0C, bij afwezigheid '+s.awaySetpoint+' \u00B0C |'+nl+
+    '| Bewoners | '+s.persons+' |'+nl+
+    (s.mainType==='hp'?'| Rendement warmtepomp (SCOP) | '+s.mainScop+' |'+nl:s.mainType==='elec'?'':'| Rendement ketel | '+s.mainEta+' |'+nl)+
+    '| Zonnepanelen | '+(s.pvKwp>0?s.pvKwp+' kWp':'geen')+' |'+nl+nl+
     '## Isolatie'+nl+nl+
     '| Onderdeel | Oppervlak | U-waarde |'+nl+'|---|---|---|'+nl+
     '| Muren | '+s.wallA+' m\u00B2 | '+s.wallU+' |'+nl+
@@ -977,28 +985,8 @@ window.saveToDF=function(){
 
   inhoud+='---'+nl+'*Bronnen: M\u00E9thode 3CL-DPE 2021, ADEME, M\u00E9t\u00E9o France, Infofrankrijk.com \u00B7 Christian von Kl\u00F6sterlein, "Klussen in Frankrijk" \u00B7 Rob van der Meulen, "Warmteverliezen"*';
 
-  // Stuur via pending API (zoals Café Claude)
-  var btn=$('#dfSaveBtn');
-  if(btn){btn.textContent='Opslaan...';btn.disabled=true}
-  fetch('https://dossierfrankrijk.nl/api/pending',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({titel:titel,inhoud:inhoud})
-  }).then(function(resp){return resp.json()})
-  .then(function(data){
-    if(data.id){
-      window.open('https://dossierfrankrijk.nl/importeer?id='+data.id,'_blank');
-    }else{
-      // Fallback: directe URL
-      window.open('https://dossierfrankrijk.nl/nieuw?titel='+encodeURIComponent(titel)+'&inhoud='+encodeURIComponent(inhoud),'_blank');
-    }
-    if(btn){btn.textContent='Opslaan in DossierFrankrijk \u2192';btn.disabled=false}
-  }).catch(function(){
-    // Fallback: directe URL
-    window.open('https://dossierfrankrijk.nl/nieuw?titel='+encodeURIComponent(titel)+'&inhoud='+encodeURIComponent(inhoud),'_blank');
-    if(btn){btn.textContent='Opslaan in DossierFrankrijk \u2192';btn.disabled=false}
-  });
-};
+  return {titel:titel,inhoud:inhoud};
+}
 
 /* ═══ DPE INDICATIE ═══ */
 var DPE_KLASSEN=[

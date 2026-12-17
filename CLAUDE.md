@@ -13,6 +13,7 @@ energieportaal.vercel.app (README.md). vercel.json laat inbedden toe (frame-ance
 ## Opbouw
 
 - index.html, wizard.css, wizard.js (navigatie), app.js (velden, bevestigingen, resultaten).
+- dossier.js: bewaren in DossierFrankrijk (www-adres, Peil-waarden mee, nooit rapportinhoud in een webadres); de rapporttekst maakt app.js (dfRapport). Een zelf ingevulde prijs gaat niet als Peil-waarde mee.
 - engine/engine.js (rekenmotor), engine/tool-spec.js (veldspecificatie), engine/dpe.js, engine/archetypes.js.
 - api/prices.js (standaard energieprijzen), api/explain.js (toelichting door AI).
 - peil.js (Peil-label bij de uitkomst), peil/waarden.json (kopie uit Peil), peil/engine-hash.json (sha256 van de byte-identieke engine-bestanden, gelijk te houden met if-mobiel).

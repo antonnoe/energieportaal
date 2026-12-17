@@ -1,0 +1,66 @@
+// Opslaan in DossierFrankrijk: welke Peil-waarden gaan mee, en staat er nooit rapportinhoud in een webadres. Zonder netwerk.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import { createRequire } from "node:module";
+
+const wortel = new URL("../", import.meta.url);
+const lees = (p) => fs.readFileSync(new URL(p, wortel), "utf8");
+const dpe = createRequire(import.meta.url)("../engine/dpe.js");
+const kopie = JSON.parse(lees("peil/waarden.json"));
+const ctx = { Intl, Math, Number, Object, console, AbortController, setTimeout, clearTimeout, encodeURIComponent, window: {} };
+vm.createContext(ctx);
+vm.runInContext(lees("engine/engine.js") + "\n" + lees("dossier.js") + "\n;this.__D = { dfPeil, dfVerzoek, dfVerstuur, dfTekst, PRIJS_INFO, DF_ADRES, DF_TERUG_URL };", ctx);
+const D = ctx.__D;
+const prijzen = (o = {}) => Object.assign(Object.fromEntries(Object.entries(D.PRIJS_INFO).map(([k, v]) => [k, v.waarde])), o);
+const huis = (o = {}) => Object.assign({ mainType: "fioul", auxType: "none", dhwType: "elec", pvKwp: 0, pvExportMode: "nvt", poolHas: false, userPrices: prijzen() }, o);
+const ids = (p) => JSON.parse(JSON.stringify(p.waarden.map((w) => w.id)));
+const FIOUL = "p.fr.energie.prijs_fioul", ELEC = "p.fr.energie.prijs_elektriciteit_trve";
+
+test("stookolie en stroom gaan mee met id, waarde en datum uit Peil", () => {
+  const p = D.dfPeil(huis(), null, kopie);
+  assert.deepEqual(ids(p), [ELEC, FIOUL]);
+  const reg = kopie.parameters.find((x) => x.id === FIOUL);
+  assert.deepEqual({ ...p.waarden[1] }, { id: FIOUL, waarde: reg.waarde, datum: reg.verificatiedatum });
+  assert.equal(p.stand, kopie.stand);
+});
+test("een zelf ingevulde prijs gaat niet als Peil-waarde mee", () => {
+  assert.deepEqual(ids(D.dfPeil(huis({ userPrices: prijzen({ fioul: 1.4 }) }), null, kopie)), [ELEC]);
+  assert.deepEqual(ids(D.dfPeil(huis({ userPrices: prijzen({ fioul: 1.4, elec: 0.25 }) }), null, kopie)), []);
+});
+test("alleen gebruikte energiedragers; pellets met de registerwaarde per kWh; een raming (hout) niet", () => {
+  const p = D.dfPeil(huis({ mainType: "pellet", auxType: "wood" }), null, kopie);
+  assert.deepEqual(ids(p), [ELEC, "p.fr.energie.prijs_pellets"]);
+  assert.equal(p.waarden[1].waarde, 0.0863);
+  assert.ok(ids(D.dfPeil(huis({ poolHas: true, poolHeatType: "gas" }), null, kopie)).includes("p.fr.energie.prijs_gas_prix_repere"));
+});
+test("teruglevering alleen bij verkoop van het overschot, DPE-factor alleen als Peil dezelfde waarde heeft", () => {
+  assert.ok(ids(D.dfPeil(huis({ pvKwp: 3, pvExportMode: "vente" }), null, kopie)).includes("p.fr.elec.tarief_teruglevering_surplus"));
+  assert.ok(ids(D.dfPeil(huis(), { details: { pefElec: 1.9 } }, kopie)).includes("p.fr.dpe.primaire_energiefactor_elektriciteit"));
+  assert.ok(!ids(D.dfPeil(huis(), { details: { pefElec: 1.7 } }, kopie)).includes("p.fr.dpe.primaire_energiefactor_elektriciteit"));
+  assert.equal(typeof dpe.computeDPE, "function");
+});
+test("zonder Peil-kopie kan het rapport nog steeds worden bewaard", () => {
+  const v = D.dfVerzoek({ titel: "T", inhoud: "I" }, huis(), null, null, new Date("2026-12-17T12:00:00Z"));
+  assert.equal(v.metadata.peil, undefined);
+  assert.equal(v.metadata.bron, "EnergiePortaal");
+});
+test("versturen: www-adres, rapport alleen in het verzoek, alleen het id in het webadres; elke fout is een uitzondering", async () => {
+  const v = D.dfVerzoek({ titel: "GEHEIM-T", inhoud: "GEHEIM-I" }, huis(), null, kopie, new Date());
+  let gezien;
+  const adres = await D.dfVerstuur(v, async (u, o) => { gezien = { u, o }; return { ok: true, json: async () => ({ id: "abc-1" }) }; });
+  assert.equal(gezien.u, "https://www.dossierfrankrijk.nl/api/pending");
+  assert.ok(gezien.o.body.includes("GEHEIM-I"));
+  assert.equal(adres, "https://www.dossierfrankrijk.nl/importeer?id=abc-1");
+  await assert.rejects(D.dfVerstuur(v, async () => { throw new TypeError("Failed to fetch"); }));
+  await assert.rejects(D.dfVerstuur(v, async () => ({ ok: false, status: 500 })));
+  await assert.rejects(D.dfVerstuur(v, async () => ({ ok: true, json: async () => ({}) })));
+});
+test("nergens in de tool gaat rapportinhoud nog in een webadres", () => {
+  for (const f of ["app.js", "dossier.js", "index.html"]) assert.doesNotMatch(lees(f), /[?&](inhoud|titel)=|\/nieuw\?/, f);
+});
+test("bestand: leesbare tekst zonder opmaaktekens", () => {
+  const t = D.dfTekst({ inhoud: "# Energierapport\n\n| Post | Bedrag |\n|---|---|\n| Verwarming | **€ 10** |\n\n> let op" });
+  assert.equal(t, "Energierapport\r\n\r\nPost  |  Bedrag\r\nVerwarming  |  € 10\r\n\r\nlet op");
+});
