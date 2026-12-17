@@ -64,3 +64,40 @@ test("bestand: leesbare tekst zonder opmaaktekens", () => {
   const t = D.dfTekst({ inhoud: "# Energierapport\n\n| Post | Bedrag |\n|---|---|\n| Verwarming | **€ 10** |\n\n> let op" });
   assert.equal(t, "Energierapport\r\n\r\nPost  |  Bedrag\r\nVerwarming  |  € 10\r\n\r\nlet op");
 });
+
+// De hele pagina: klikken op Opslaan, met een nagebootst antwoord.
+async function pagina(antwoord) {
+  const { JSDOM } = createRequire(import.meta.url)("jsdom");
+  const dom = new JSDOM(lees("index.html").replace(/<script[^>]*src=[^>]*><\/script>/g, ""), { runScripts: "outside-only", url: "https://energieportaal-pbuv.vercel.app/", pretendToBeVisual: true });
+  const w = dom.window, gezien = { posts: [], geopend: [] };
+  w.fetch = async (u, o) => {
+    if (u === "/peil/waarden.json") return { ok: true, json: async () => kopie };
+    if (o && o.method === "POST" && String(u).includes("dossierfrankrijk")) { gezien.posts.push({ u, body: JSON.parse(o.body) }); return antwoord(); }
+    throw new TypeError("geen netwerk");
+  };
+  w.open = (u) => { gezien.geopend.push(u); return null; };
+  w.scrollTo = () => {};
+  const namen = [...lees("index.html").matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]).filter((n) => !/^https?:/.test(n));
+  w.eval(namen.map(lees).join("\n;\n"));
+  w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
+  w.document.getElementById("mainType").value = "fioul";
+  w.computeAndRender();
+  await w.saveToDF();
+  return { w, gezien, vak: w.document.getElementById("dfMelding") };
+}
+test("pagina: opslaan stuurt het rapport met de stookolieprijs en opent alleen het id", async () => {
+  const { w, gezien, vak } = await pagina(() => ({ ok: true, json: async () => ({ id: "abc-1" }) }));
+  assert.equal(gezien.posts.length, 1);
+  assert.match(gezien.posts[0].body.inhoud, /Gebruikte prijzen[\s\S]*Stookolie/);
+  assert.ok(gezien.posts[0].body.metadata.peil.waarden.some((x) => x.id === FIOUL));
+  assert.deepEqual(gezien.geopend, ["https://www.dossierfrankrijk.nl/importeer?id=abc-1"]);
+  assert.equal(vak.hidden, false);
+  w.close();
+});
+test("pagina: mislukt opslaan opent niets en biedt pdf en bestand aan", async () => {
+  const { w, gezien, vak } = await pagina(() => { throw new TypeError("Failed to fetch"); });
+  assert.deepEqual(gezien.geopend, []);
+  assert.deepEqual([...vak.querySelectorAll("button")].map((b) => b.textContent), ["Bewaar als pdf", "Bewaar als bestand"]);
+  assert.equal(w.document.getElementById("dfSaveBtn").disabled, false);
+  w.close();
+});

@@ -900,7 +900,7 @@ function buildFallbackExplanation(s,r){
 
 /* ═══ DOSSIERFRANRKIJK SAVE ═══ */
 // De tekst van het rapport. Versturen, Peil-waarden en meldingen: dossier.js.
-function dfRapport(s,r){
+window.dfRapport=function(s,r){
   var zn={med:'Middellandse Zee',ouest:'Zuid-West',paris:'Noord/Parijs',centre:'Centraal',est:'Oost',mont:'Bergen'};
   var ht={hp:'Warmtepomp',elec:'Elektrisch',gas:'Gasketel',propaan:'Propaanketel',fioul:'Stookolie',pellet:'Pelletketel',wood:'Houtkachel'};
 
@@ -986,7 +986,7 @@ function dfRapport(s,r){
   inhoud+='---'+nl+'*Bronnen: M\u00E9thode 3CL-DPE 2021, ADEME, M\u00E9t\u00E9o France, Infofrankrijk.com \u00B7 Christian von Kl\u00F6sterlein, "Klussen in Frankrijk" \u00B7 Rob van der Meulen, "Warmteverliezen"*';
 
   return {titel:titel,inhoud:inhoud};
-}
+};
 
 /* ═══ DPE INDICATIE ═══ */
 var DPE_KLASSEN=[

@@ -75,12 +75,13 @@ window.saveToDF = async function () {
   var s = window._lastState, r = window._lastResult;
   if (!s || !r) { alert('Bereken eerst het resultaat.'); return; }
   var knop = document.getElementById('dfSaveBtn'), vak = document.getElementById('dfMelding');
-  var rapport = dfRapport(s, r);
+  var rapport = window.dfRapport(s, r), dpe = null;
+  try { dpe = window.computeDPE(s); } catch (e) { /* dan zonder DPE-factor */ }
   knop.textContent = 'Opslaan...'; knop.disabled = true; vak.hidden = true;
   try {
     var kopie = null;
     try { var k = await fetch('/peil/waarden.json'); if (k.ok) kopie = await k.json(); } catch (e) { /* dan zonder Peil-waarden */ }
-    var adres = await dfVerstuur(dfVerzoek(rapport, s, currentDPE(s), kopie, new Date()), function (u, o) { return fetch(u, o); });
+    var adres = await dfVerstuur(dfVerzoek(rapport, s, dpe, kopie, new Date()), function (u, o) { return fetch(u, o); });
     vak.className = 'df-melding';
     vak.innerHTML = '<p><strong>Je rapport staat klaar.</strong> Open je dossier om het te bewaren. Dat kan tot 24 uur na nu.</p><div class="df-knoppen"><a class="btn-primary" target="_blank" rel="noopener">Open mijn dossier</a></div>';
     vak.querySelector('a').href = adres;
